@@ -38,18 +38,16 @@
 
       <main class="page-container">
         <!-- Cabeçalho da Página de Módulos -->
-        <section class="card card-spotlight page-header-card animate-in" aria-labelledby="titulo-pagina-modulos">
+        <section class="card page-header-card animate-in" aria-labelledby="titulo-pagina-modulos">
           <div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="badge badge-accent">Trilha de Aprendizagem</span>
               <span class="badge badge-neutral">4 Capítulos · 6 Mídias</span>
             </div>
             <h1 class="page-header-title" id="titulo-pagina-modulos">
               Módulos de Áudio Digital
             </h1>
             <p class="page-header-desc">
-              Acesse qualquer capítulo de forma não-linear, acompanhe a ementa baseada no material da disciplina
-              e monitore seu progresso geral e desempenho no quiz.
+              Navegação livre entre os capítulos da disciplina, acompanhamento de ementa e registro local de progresso.
             </p>
           </div>
 
@@ -162,14 +160,14 @@
                 />
               </div>
 
-              <div class="segmented" role="tablist" aria-label="Filtrar capítulos">
-                <button type="button" class="segmented-btn is-active" data-filtro-catalogo="todos">
+              <div class="segmented" role="group" aria-label="Filtrar capítulos">
+                <button type="button" class="segmented-btn is-active" data-filtro-catalogo="todos" aria-pressed="true">
                   Todos
                 </button>
-                <button type="button" class="segmented-btn" data-filtro-catalogo="pendentes">
+                <button type="button" class="segmented-btn" data-filtro-catalogo="pendentes" aria-pressed="false">
                   Pendentes
                 </button>
-                <button type="button" class="segmented-btn" data-filtro-catalogo="concluidos">
+                <button type="button" class="segmented-btn" data-filtro-catalogo="concluidos" aria-pressed="false">
                   Concluídos
                 </button>
               </div>
@@ -202,7 +200,15 @@
                 <p class="card-subtitle">Próximos passos recomendados para concluir o curso</p>
               </div>
             </div>
-            <div class="card-body" id="modulos-lista-pendencias"></div>
+            <div class="card-body">
+              <div id="modulos-lista-pendencias"></div>
+              <div class="danger-zone-row">
+                <span class="danger-zone-text">Deseja limpar o histórico salvo neste navegador?</span>
+                <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-reiniciar-progresso">
+                  Reiniciar progresso
+                </button>
+              </div>
+            </div>
           </article>
         </section>
       </main>

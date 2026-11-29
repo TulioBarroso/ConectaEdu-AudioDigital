@@ -3,6 +3,15 @@
    ========================================================================== */
 
 (function (global) {
+  function escaparHtml(texto) {
+    return String(texto == null ? "" : texto)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function garantirContainers() {
     if (!document.getElementById("toast-container")) {
       const tc = document.createElement("div");
@@ -43,8 +52,8 @@
     toast.innerHTML = `
       <span class="toast-icon">${icone(iconeNome || "info", 18)}</span>
       <div>
-        <div class="toast-title">${titulo}</div>
-        ${texto ? `<div class="toast-text">${texto}</div>` : ""}
+        <div class="toast-title">${escaparHtml(titulo)}</div>
+        ${texto ? `<div class="toast-text">${escaparHtml(texto)}</div>` : ""}
       </div>
     `;
     container.appendChild(toast);
@@ -176,7 +185,7 @@
           </div>
 
           <div>
-            <div class="nav-group-label">Capítulos (Não-Linear)</div>
+            <div class="nav-group-label">Capítulos</div>
             <ul class="nav-list">
               ${capitulosLinks}
             </ul>
@@ -238,8 +247,8 @@
 
         <div class="topbar-actions">
           <button type="button" class="student-chip" id="btn-editar-estudante" title="Editar nome do estudante">
-            <span class="student-avatar">${inicial}</span>
-            <span class="student-chip-name">${estado.nomeEstudante}</span>
+            <span class="student-avatar">${escaparHtml(inicial)}</span>
+            <span class="student-chip-name">${escaparHtml(estado.nomeEstudante)}</span>
           </button>
           <button type="button" class="btn btn-outline btn-icon" id="btn-alternar-tema" aria-label="${temaLabel}" title="${temaLabel}">
             ${icone(temaIcone, 17)}
@@ -262,6 +271,7 @@
   }
 
   global.ConectaUI = {
+    escaparHtml,
     renderizarSidebar,
     renderizarTopbar,
     aplicarSpotlightCards,

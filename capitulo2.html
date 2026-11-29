@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConectaEdu — Capítulo 02: Representação Digital do Som</title>
+  <meta
+    name="description"
+    content="Capítulo 02 de Áudio Digital: conversão ADC/DAC, modulação PCM, limitação em banda, Critério de Nyquist, quantização, codificação binária e cálculos de bitrate."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/variaveis.css" />
+  <link rel="stylesheet" href="css/componentes.css" />
+  <link rel="stylesheet" href="css/estilo.css" />
+
+  <script>
+    try {
+      const salvo = JSON.parse(localStorage.getItem("conectaedu_audio_digital_v1") || "{}");
+      if (salvo.tema === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body data-page="capitulo2.html" data-title="Cap. 02 · Representação Digital do Som" data-capitulo="2">
+  <div class="app-shell">
+    <div id="sidebar-slot"></div>
+
+    <div class="main-area">
+      <div id="topbar-slot"></div>
+
+      <main class="page-container">
+        <header class="card chapter-header animate-in">
+          <div class="chapter-meta-row">
+            <span class="chapter-kicker">CAPÍTULO 02 · SLIDES 8–26</span>
+            <span class="badge badge-neutral">Duração estimada: 25 min</span>
+          </div>
+          <h1 class="chapter-title">Representação Digital do Som</h1>
+          <p class="chapter-lead">
+            Da conversão analógico-digital (ADC) à modulação PCM completa: filtragem passa-baixas,
+            Critério de Nyquist, quantização PAM, ruído de quantização, codificação binária e dimensionamento de arquivos de áudio.
+          </p>
+        </header>
+
+        <div class="chapter-layout">
+          <div class="chapter-main">
+            <!-- Seção 2.1: Conceito e Cadeia ADC / DAC (Slides 8–10) -->
+            <section class="card lesson-section" id="sec-adc-dac">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">2.1 Conceito e Processo de Digitalização</h2>
+                <span class="slide-ref">Slides 8–10</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  Na representação digital, o som contínuo é convertido em números discretos manipuláveis por hardware e software:
+                </p>
+              </div>
+
+              <ul class="lesson-list">
+                <li><strong>Amostras de som:</strong> são as unidades mínimas da representação digital.</li>
+                <li><strong>Arquivos de áudio:</strong> são sequências ordenadas de amostras de som.</li>
+                <li><strong>Sistemas digitais de som:</strong> computador, telefonia digital, CD e DAT.</li>
+              </ul>
+
+              <div class="lesson-prose" style="margin-top:12px;">
+                <p>
+                  O ciclo completo envolve um conversor <strong>ADC</strong> (Analógico para Digital), o processamento/armazenamento
+                  em um <strong>Sistema digital</strong> e um conversor <strong>DAC</strong> (Digital para Analógico) na reprodução.
+                  Internamente, a digitalização passa pelo <strong>Filtro analógico</strong>, pelo <strong>Amostrador</strong> e pelo
+                  <strong>Quantizador</strong> antes de entregar o sinal digital.
+                </p>
+              </div>
+
+              <!-- Mídia Obrigatória: Imagem Vetorial (Cadeia ADC -> PCM -> DAC) -->
+              <div class="media-slot" data-midia-slot="vetorial">
+                <div class="media-slot-bar">
+                  <div class="media-slot-info">
+                    <span>Mídia 02 · Imagem Vetorial (Fluxograma ADC &rarr; Sistema Digital &rarr; DAC)</span>
+                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                  </div>
+                  <code class="media-slot-path">assets/svg/adc-pcm-dac.svg</code>
+                </div>
+                <div class="media-slot-body">
+                  <figure class="media-figure">
+                    <img
+                      src="assets/svg/adc-pcm-dac.svg"
+                      alt="Fluxograma de digitalização do som mostrando ADC, Sistema digital e DAC, além das etapas de Filtro analógico, Amostrador e Quantizador"
+                      data-midia-alvo="img"
+                    />
+                    <figcaption>
+                      Baseado nos Slides 9 e 10: visão externa da cadeia ADC/DAC (topo) e etapas internas de filtragem,
+                      amostragem e quantização (abaixo).
+                    </figcaption>
+                  </figure>
+                </div>
+                <div class="media-slot-foot">
+                  <span>Arquivo atual: <strong data-midia-arquivo-atual>adc-pcm-dac.svg</strong></span>
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <label class="file-replace-label">
+                      <span>Testar arquivo local (.svg)</span>
+                      <input type="file" accept=".svg,image/svg+xml" class="file-replace-input" />
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
+                      Registrar visualização
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Seção 2.2: Modulação PCM e Limitação em Banda (Slides 11–14) -->
+            <section class="card lesson-section" id="sec-pcm-banda">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">2.2 Modulação PCM e Limitação em Banda</h2>
+                <span class="slide-ref">Slides 11–14</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  A <strong>Modulação por Código de Pulsos (PCM)</strong> estrutura a conversão do som analógico em
+                  quatro etapas sequenciais (Slide 13):
+                </p>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Etapa PCM</th>
+                      <th>Função no processo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>1. Filtragem</strong></td>
+                      <td>Limita a frequência máxima presente no sinal por meio de um filtro passa-baixas (suavizando variações muito rápidas).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>2. Amostragem</strong></td>
+                      <td>Captura valores instantâneos do sinal em intervalos regulares de tempo (Slide 11).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>3. Quantização</strong></td>
+                      <td>Aproxima cada amostra contínua para um dos níveis discretos pré-definidos (Slide 12).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>4. Codificação</strong></td>
+                      <td>Converte cada nível quantizado em palavras binárias (bits) para transmissão ou armazenamento.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="formula-box">
+                <span class="formula-expr">Voz (PCM): 300 Hz a 3400 Hz</span>
+                <span class="formula-note">
+                  Garantia de <strong>85% da inteligibilidade</strong> do sinal de voz após filtragem passa-baixas de 0,3–3,4 kHz (Slide 14).
+                </span>
+              </div>
+            </section>
+
+            <!-- Seção 2.3: Amostragem e Critério de Nyquist (Slides 15–17) -->
+            <section class="card lesson-section" id="sec-nyquist">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">2.3 Amostragem e Critério de Nyquist</h2>
+                <span class="slide-ref">Slides 15–17</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  Na amostragem, um sinal analógico contínuo é transformado em um sinal discreto no tempo (PAM).
+                  A questão central é definir <strong>quantas amostras por segundo</strong> são necessárias para reconstruir o sinal original sem distorção.
+                </p>
+              </div>
+
+              <div class="formula-box">
+                <span class="formula-expr">F<sub>a</sub> &ge; 2 &middot; F<sub>max</sub></span>
+                <span class="formula-note">
+                  <strong>Critério de Nyquist (Slide 16):</strong> a taxa de amostragem (F<sub>a</sub>) deve ser pelo menos o dobro da maior frequência do sinal (F<sub>max</sub>, chamada de <em>frequência de Nyquist</em>).
+                </span>
+              </div>
+
+              <ul class="lesson-list">
+                <li>
+                  <strong>Trade-off:</strong> quanto maior a taxa de amostragem, mais precisa é a representação; porém, maior é a quantidade de informação a ser armazenada.
+                </li>
+                <li>
+                  <strong>Aplicação na telefonia (Slide 17):</strong> limitada a frequência máxima em <strong>f<sub>m</sub> = 3400 Hz</strong>,
+                  deve-se ter f<sub>a</sub> &ge; 2f<sub>m</sub> (6800 Hz). Por segurança e filtragem prática, definiu-se <strong>f<sub>a</sub> = 8000 Hz</strong>.
+                </li>
+                <li>
+                  <strong>Período entre amostras:</strong> com f<sub>a</sub> = 8000 Hz, o intervalo entre dois instantes consecutivos é <strong>T<sub>a</sub> = 1 / 8000 = 125 &micro;s</strong> (microssegundos).
+                </li>
+              </ul>
+            </section>
+
+            <!-- Seção 2.4: Quantização PAM e Ruído (Slides 18–21) -->
+            <section class="card lesson-section" id="sec-quantizacao">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">2.4 Quantização PAM e Ruído de Quantização</h2>
+                <span class="slide-ref">Slides 18–21</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  Um sinal analógico pode assumir um número infinito de valores de tensão (como 1 V, 0,1 V ou 0,001 V).
+                  Para que possa ser codificado em forma digital, cada amostra PAM (<em>Pulse-amplitude modulation</em>) precisa assumir
+                  valores discretos, sendo aproximada para o valor pré-estabelecido mais próximo — o <strong>valor de decisão</strong>
+                  (por exemplo, faixas inteiras de 0 a 4095 em binário, ou de &minus;127 a +127 como no Slide 19).
+                </p>
+                <p>
+                  A diferença entre a amplitude original x(t) e o nível discreto x<sub>i</sub> escolhido dentro do intervalo de quantização
+                  <em>q</em> (faixa x<sub>i</sub> &plusmn; q/2) gera o <strong>erro de quantização (&epsilon;<sub>i</sub>)</strong>. Quando o sinal é reconstruído,
+                  essa discrepância em degraus manifesta-se como <strong>ruído de quantização</strong> (Slides 20 e 21).
+                </p>
+              </div>
+
+              <!-- Mídia Obrigatória 4: Animação -->
+              <div class="media-slot" data-midia-slot="animacao">
+                <div class="media-slot-bar">
+                  <div class="media-slot-info">
+                    <span>Mídia 04 · Animação (Amostragem, Degraus e Erro de Quantização)</span>
+                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                  </div>
+                  <code class="media-slot-path">assets/animacao/amostragem-quantizacao.gif</code>
+                </div>
+                <div class="media-slot-body">
+                  <figure class="media-figure">
+                    <img
+                      src="assets/animacao/amostragem-quantizacao.gif"
+                      alt="Animação mostrando onda senoidal contínua, pontos amostrados, degraus de quantização em azul e erro de quantização em vermelho"
+                      data-midia-alvo="img"
+                    />
+                    <figcaption>
+                      Visualização dinâmica dos Slides 11, 12, 20 e 21: onda contínua (preto), amostras quantizadas em degraus (azul)
+                      e o erro de quantização &epsilon;<sub>i</sub> (barras vermelhas) entre a curva real e o nível discreto.
+                    </figcaption>
+                  </figure>
+                </div>
+                <div class="media-slot-foot">
+                  <span>Arquivo atual: <strong data-midia-arquivo-atual>amostragem-quantizacao.gif</strong></span>
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <label class="file-replace-label">
+                      <span>Carregar animação local (.gif/.webp)</span>
+                      <input type="file" accept="image/gif,image/webp" class="file-replace-input" />
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
+                      Registrar visualização
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Seção 2.5: Codificação Binária e Fluxo PCM (Slides 22–24) -->
+            <section class="card lesson-section" id="sec-codificacao">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">2.5 Codificação Binária e Fluxo Completo</h2>
+                <span class="slide-ref">Slides 22–24</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  Na codificação, o número <em>q</em> de níveis de quantização disponíveis depende da base de codificação (&mu;) e da quantidade
+                  de símbolos por amostra (&nu;). Em sistemas binários (&mu; = 2), o número de níveis cresce exponencialmente com os bits (&nu;).
+                </p>
+              </div>
+
+              <div class="formula-box">
+                <span class="formula-expr">q = &mu;<sup>&nu;</sup></span>
+                <span class="formula-note">
+                  Exemplo do Slide 22: com &mu; = 2 (binário) e &nu; = 3 bits, obtêm-se <strong>q = 2&sup3; = 8 níveis</strong> de quantização (0 a 7).
+                </span>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Amostra (Slide 22)</th>
+                      <th>Valor amostrado (x<sub>s</sub>)</th>
+                      <th>Valor quantizado (x<sub>sq</sub>)</th>
+                      <th>Código Binário (3 bits)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Amostra 1</td><td class="mono">6,2</td><td class="mono">6</td><td class="mono">110</td></tr>
+                    <tr><td>Amostra 2</td><td class="mono">3,8</td><td class="mono">4</td><td class="mono">100</td></tr>
+                    <tr><td>Amostra 3</td><td class="mono">1,3</td><td class="mono">1</td><td class="mono">001</td></tr>
+                    <tr><td>Amostra 4</td><td class="mono">4,8</td><td class="mono">5</td><td class="mono">101</td></tr>
+                    <tr><td>Amostra 5</td><td class="mono">6,9</td><td class="mono">7</td><td class="mono">111</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <ul class="lesson-list">
+                <li>
+                  <strong>Robustez vs. Erro de Quantização (Slide 23):</strong> sistemas PCM são invulneráveis a ruídos de regeneração e retransmissão ao longo do caminho físico,
+                  mas mantêm o erro de quantização intrínseco da aproximação inicial.
+                </li>
+                <li>
+                  <strong>Cadeia do sinal analógico ao PCM (Slide 24):</strong> <em>Analog data</em> &rarr; PAM (<em>Sampled analog data</em>) &rarr;
+                  <em>Quantization</em> (<em>Quantized data</em>) &rarr; <em>Binary encoding</em> (<em>Binary data</em>) &rarr; <em>Line coding</em> (<em>Digital signal</em>).
+                </li>
+              </ul>
+
+              <!-- Laboratório Interativo: Amostragem, Nyquist, Quantização e Codificação -->
+              <div class="lab-box" data-lab="pcm-nyquist">
+                <div class="lab-header">
+                  <div>
+                    <h3 class="lab-title">Laboratório PCM: Amostragem, Nyquist e Quantização</h3>
+                    <p class="lab-subtitle">
+                      Varie F<sub>max</sub>, F<sub>a</sub> e o número de bits (&nu;) para observar o critério de Nyquist, os degraus e o erro de quantização.
+                    </p>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" data-pcm-preset="telefonia">Telefonia (8 kHz)</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-pcm-preset="slide22">3 bits (8 níveis)</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-pcm-preset="aliasing">Forçar Aliasing</button>
+                  </div>
+                </div>
+
+                <canvas class="lab-canvas" id="lab-pcm-canvas" aria-label="Simulador visual de amostragem PCM e erro de quantização"></canvas>
+
+                <div class="lab-controls-grid">
+                  <label class="slider-field">
+                    <span class="slider-label-row">
+                      <span>Freq. máxima (F<sub>max</sub>)</span>
+                      <span id="val-pcm-fmax">3400 Hz</span>
+                    </span>
+                    <input type="range" id="pcm-fmax" min="500" max="5000" step="100" value="3400" />
+                  </label>
+
+                  <label class="slider-field">
+                    <span class="slider-label-row">
+                      <span>Taxa amostragem (F<sub>a</sub>)</span>
+                      <span id="val-pcm-fa">8000 Hz</span>
+                    </span>
+                    <input type="range" id="pcm-fa" min="3000" max="22000" step="500" value="8000" />
+                  </label>
+
+                  <label class="slider-field">
+                    <span class="slider-label-row">
+                      <span>Resolução (&nu; bits)</span>
+                      <span id="val-pcm-bits">3 bits</span>
+                    </span>
+                    <input type="range" id="pcm-bits" min="2" max="8" step="1" value="3" />
+                  </label>
+                </div>
+
+                <div class="lab-metrics-row">
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Critério de Nyquist</div>
+                    <div class="lab-metric-val" id="out-pcm-nyquist">Atendido</div>
+                  </div>
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Intervalo (T<sub>a</sub>)</div>
+                    <div class="lab-metric-val" id="out-pcm-ta">125.0 &micro;s</div>
+                  </div>
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Níveis (q = 2<sup>&nu;</sup>)</div>
+                    <div class="lab-metric-val" id="out-pcm-niveis">8 níveis</div>
+                  </div>
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Taxa (R<sub>s</sub> = F<sub>a</sub> &middot; &nu;)</div>
+                    <div class="lab-metric-val" id="out-pcm-taxa">24.0 kbps</div>
+                  </div>
+                </div>
+
+                <div class="table-wrap" style="margin-top:12px;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Instante</th>
+                        <th>Amostra normalizada</th>
+                        <th>Nível quantizado</th>
+                        <th>Código binário</th>
+                      </tr>
+                    </thead>
+                    <tbody id="out-pcm-binarios"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- Seção 2.6: Exemplos e Aspectos Quantitativos (Slides 25–26) -->
+            <section class="card lesson-section" id="sec-quantitativos">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">2.6 Exemplos de Taxas e Tamanho dos Arquivos</h2>
+                <span class="slide-ref">Slides 25–26</span>
+              </div>
+
+              <div class="compare-grid">
+                <div class="compare-card">
+                  <h3>Telefone (Slide 25)</h3>
+                  <ul class="lesson-list" style="margin-top:4px;">
+                    <li>W<sub>s</sub> = 4 kHz &rarr; <strong>8.000 amostras/seg</strong></li>
+                    <li><strong>8 bits/amostra</strong></li>
+                    <li>R<sub>s</sub> = 8 &times; 8000 = <strong>64 kbps</strong></li>
+                    <li>Celular usa algoritmos otimizados: <strong>8–12 kbps</strong></li>
+                    <li><strong>1 segundo de voz = 8.000 bytes</strong> (Slide 26)</li>
+                  </ul>
+                </div>
+
+                <div class="compare-card">
+                  <h3>CD Audio (Slide 25)</h3>
+                  <ul class="lesson-list" style="margin-top:4px;">
+                    <li>W<sub>s</sub> = 22 kHz &rarr; <strong>44.100 amostras/seg</strong></li>
+                    <li><strong>16 bits/amostra</strong></li>
+                    <li>R<sub>s</sub> = 16 &times; 44100 = <strong>705,6 kbps</strong> (por canal)</li>
+                    <li>MP3 utiliza algoritmos melhores: <strong>50 kbps</strong> (por canal)</li>
+                    <li><strong>1 segundo estéreo CD</strong> = 2 &times; 44.100 &times; 2 = <strong>176.400 bytes</strong> (Slide 26)</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Mídia Obrigatória 3: Áudio Digitalizado -->
+              <div class="media-slot" data-midia-slot="audio">
+                <div class="media-slot-bar">
+                  <div class="media-slot-info">
+                    <span>Mídia 03 · Áudio Digitalizado (8 kHz Telefonia vs. 44,1 kHz Qualidade CD)</span>
+                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                  </div>
+                  <code class="media-slot-path">assets/audio/</code>
+                </div>
+                <div class="media-slot-body">
+                  <div class="audio-compare-grid">
+                    <div class="audio-sample-card">
+                      <h4>Telefonia — 8.000 Hz · 8 bits PCM</h4>
+                      <p>Sinal limitado em banda (300–3400 Hz). Preserva inteligibilidade básica com menor definição nos agudos.</p>
+                      <audio controls preload="metadata" src="assets/audio/voz-8khz-telefonia.wav" data-midia-alvo="audio"></audio>
+                    </div>
+
+                    <div class="audio-sample-card">
+                      <h4>Qualidade CD — 44.100 Hz · 16 bits PCM</h4>
+                      <p>Espectro completo preservado (até 22 kHz), mantendo harmônicos agudos e maior faixa dinâmica.</p>
+                      <audio controls preload="metadata" src="assets/audio/audio-44khz-cd.wav"></audio>
+                    </div>
+                  </div>
+                </div>
+                <div class="media-slot-foot">
+                  <span>Arquivos em <code>assets/audio/</code>: <strong data-midia-arquivo-atual>voz-8khz-telefonia.wav / audio-44khz-cd.wav</strong></span>
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <label class="file-replace-label">
+                      <span>Testar áudio local no 1º player</span>
+                      <input type="file" accept="audio/*" class="file-replace-input" />
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
+                      Registrar audição
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Calculadora Quantitativa (Slides 25-26) -->
+              <div class="lab-box" data-lab="bitrate-pcm">
+                <div class="lab-header">
+                  <div>
+                    <h3 class="lab-title">Calculadora de Taxa (R<sub>s</sub>) e Tamanho PCM</h3>
+                    <p class="lab-subtitle">
+                      Reproduza os cálculos dos Slides 25 e 26 para diferentes taxas, resoluções e canais.
+                    </p>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" data-calc-preset="telefone">Preset Telefone</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-calc-preset="cd">Preset CD Estéreo</button>
+                  </div>
+                </div>
+
+                <div class="lab-controls-grid lab-controls-grid-4">
+                  <label class="slider-field">
+                    <span class="slider-label-row"><span>Amostragem</span></span>
+                    <select id="calc-fa" class="modal-input" style="margin-top:0; padding:7px 10px;">
+                      <option value="8000">8.000 Hz (Telefone)</option>
+                      <option value="22050">22.050 Hz</option>
+                      <option value="44100" selected>44.100 Hz (CD)</option>
+                      <option value="48000">48.000 Hz</option>
+                    </select>
+                  </label>
+
+                  <label class="slider-field">
+                    <span class="slider-label-row"><span>Bits / amostra</span></span>
+                    <select id="calc-bits" class="modal-input" style="margin-top:0; padding:7px 10px;">
+                      <option value="8">8 bits (Telefone)</option>
+                      <option value="16" selected>16 bits (CD)</option>
+                      <option value="24">24 bits</option>
+                    </select>
+                  </label>
+
+                  <label class="slider-field">
+                    <span class="slider-label-row"><span>Canais</span></span>
+                    <select id="calc-canais" class="modal-input" style="margin-top:0; padding:7px 10px;">
+                      <option value="1">1 (Mono)</option>
+                      <option value="2" selected>2 (Estéreo)</option>
+                    </select>
+                  </label>
+
+                  <label class="slider-field">
+                    <span class="slider-label-row"><span>Duração (seg)</span></span>
+                    <input type="number" id="calc-segundos" class="modal-input" min="1" max="3600" value="1" style="margin-top:0; padding:7px 10px;" />
+                  </label>
+                </div>
+
+                <div class="lab-metrics-row">
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Taxa por canal (R<sub>s</sub>)</div>
+                    <div class="lab-metric-val" id="calc-rs-canal">705,6 kbps</div>
+                  </div>
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Taxa total</div>
+                    <div class="lab-metric-val" id="calc-rs-total">1.411,2 kbps</div>
+                  </div>
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Bytes por segundo</div>
+                    <div class="lab-metric-val" id="calc-bytes-seg">176.400 bytes/s</div>
+                  </div>
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Tamanho total PCM</div>
+                    <div class="lab-metric-val" id="calc-tamanho-total">176.400 bytes</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Navegação do Capítulo -->
+            <nav class="card chapter-pager" aria-label="Navegação entre capítulos">
+              <a href="capitulo1.html" class="btn btn-outline">
+                <span>&larr; Voltar ao Cap. 01</span>
+              </a>
+
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" data-btn-concluir-capitulo>
+                  <span>Marcar como concluído</span>
+                </button>
+                <a href="modulos.html" class="btn btn-outline">
+                  <span>Ver Módulos &rarr;</span>
+                </a>
+              </div>
+            </nav>
+          </div>
+
+          <!-- Sumário Lateral do Capítulo -->
+          <aside class="card chapter-toc-card" aria-label="Neste capítulo">
+            <h2 class="chapter-toc-title">Neste capítulo</h2>
+            <nav class="chapter-toc-list">
+              <a href="#sec-adc-dac" class="chapter-toc-link is-active">2.1 Conceito e ADC/DAC</a>
+              <a href="#sec-pcm-banda" class="chapter-toc-link">2.2 PCM e Limitação em Banda</a>
+              <a href="#sec-nyquist" class="chapter-toc-link">2.3 Amostragem e Nyquist</a>
+              <a href="#sec-quantizacao" class="chapter-toc-link">2.4 Quantização e Ruído</a>
+              <a href="#sec-codificacao" class="chapter-toc-link">2.5 Codificação Binária</a>
+              <a href="#sec-quantitativos" class="chapter-toc-link">2.6 Taxas e Tamanho</a>
+            </nav>
+
+            <div class="chapter-toc-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-btn-concluir-capitulo>
+                <span>Marcar como concluído</span>
+              </button>
+              <a href="modulos.html" class="btn btn-ghost btn-sm">Ver todos os módulos</a>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/dados-curso.js"></script>
+  <script src="js/icones.js"></script>
+  <script src="js/armazenamento.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/principal.js"></script>
+  <script src="js/interativos.js"></script>
+</body>
+</html>

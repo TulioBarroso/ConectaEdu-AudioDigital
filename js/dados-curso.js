@@ -7,12 +7,12 @@
     titulo: "Áudio Digital",
     disciplina: "Sistemas Multimídia",
     midiasObrigatorias: [
-      { id: "matricial", nome: "Imagem Matricial", pasta: "assets/img/", capitulo: 1, icone: "image" },
-      { id: "vetorial", nome: "Imagem Vetorial", pasta: "assets/svg/", capitulo: 1, icone: "penTool" },
-      { id: "audio", nome: "Áudio Digitalizado", pasta: "assets/audio/", capitulo: 2, icone: "volume2" },
-      { id: "animacao", nome: "Animação", pasta: "assets/animacao/", capitulo: 2, icone: "sparkles" },
-      { id: "video", nome: "Vídeo", pasta: "assets/video/", capitulo: 3, icone: "video" },
-      { id: "midi", nome: "Música MIDI", pasta: "assets/midi/", capitulo: 4, icone: "music" }
+      { id: "matricial", nome: "Imagem Matricial", pasta: "assets/img/", capitulos: [1, 3], icone: "image" },
+      { id: "vetorial", nome: "Imagem Vetorial", pasta: "assets/svg/", capitulos: [1, 2], icone: "penTool" },
+      { id: "audio", nome: "Áudio Digitalizado", pasta: "assets/audio/", capitulos: [2, 4], icone: "volume2" },
+      { id: "animacao", nome: "Animação", pasta: "assets/animacao/", capitulos: [2], icone: "sparkles" },
+      { id: "video", nome: "Vídeo", pasta: "assets/video/", capitulos: [3], icone: "video" },
+      { id: "midi", nome: "Música MIDI", pasta: "assets/midi/", capitulos: [4], icone: "music" }
     ],
     capitulos: [
       {

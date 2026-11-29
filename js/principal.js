@@ -5,6 +5,7 @@
 (function (global) {
   function aplicarTema(tema) {
     document.documentElement.setAttribute("data-theme", tema === "dark" ? "dark" : "light");
+    document.dispatchEvent(new CustomEvent("conecta:tema-alterado", { detail: { tema } }));
   }
 
   function montarShell() {

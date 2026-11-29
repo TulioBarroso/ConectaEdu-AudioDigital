@@ -31,7 +31,7 @@
     const dicaProximo = document.getElementById("hero-proximo-texto");
 
     if (saudacaoEl) {
-      saudacaoEl.textContent = `Olá, ${resumo.estado.nomeEstudante}! Explore o universo do Áudio Digital`;
+      saudacaoEl.textContent = `Olá, ${resumo.estado.nomeEstudante}. Áudio Digital em Sistemas Multimídia`;
     }
 
     if (btnContinuar) {
@@ -118,6 +118,36 @@
     let modo = "fourier"; // 'senoidal' | 'fourier'
     let fase = 0;
     let freqFator = 1;
+    let ganhoAtivo = null;
+    let ondaFourier = null;
+    let cores = { border: "#e2e8f0", accent: "#2563eb", indigo: "#4f46e5" };
+
+    function atualizarCores() {
+      const estilo = getComputedStyle(document.documentElement);
+      cores = {
+        border: estilo.getPropertyValue("--border").trim() || "#e2e8f0",
+        accent: estilo.getPropertyValue("--accent").trim() || "#2563eb",
+        indigo: estilo.getPropertyValue("--indigo").trim() || "#4f46e5"
+      };
+    }
+
+    function obterOndaFourier(contexto) {
+      if (!ondaFourier) {
+        const real = new Float32Array([0, 0, 0, 0]);
+        const imag = new Float32Array([0, 0.52, 0.24, 0.14]);
+        ondaFourier = contexto.createPeriodicWave(real, imag);
+      }
+      return ondaFourier;
+    }
+
+    function aplicarModoNoOscilador() {
+      if (!osciladorAtivo || !audioCtx) return;
+      if (modo === "fourier") {
+        osciladorAtivo.setPeriodicWave(obterOndaFourier(audioCtx));
+      } else {
+        osciladorAtivo.type = "sine";
+      }
+    }
 
     function ajustarResolucao() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -152,16 +182,33 @@
         if (labelModo) {
           labelModo.textContent = modo === "fourier" ? "f₁ + f₂ + f₃" : "220 Hz pura";
         }
+        aplicarModoNoOscilador();
       });
     }
 
     if (btnSom) {
       btnSom.addEventListener("click", () => {
         const { icone } = global.ConectaIcones;
-        if (osciladorAtivo) {
-          osciladorAtivo.stop();
-          osciladorAtivo.disconnect();
+        if (osciladorAtivo && audioCtx) {
+          const oscParaParar = osciladorAtivo;
+          const ganhoParaParar = ganhoAtivo;
           osciladorAtivo = null;
+          ganhoAtivo = null;
+
+          if (ganhoParaParar) {
+            ganhoParaParar.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.02);
+            setTimeout(() => {
+              try {
+                oscParaParar.stop();
+                oscParaParar.disconnect();
+                ganhoParaParar.disconnect();
+              } catch (e) {}
+            }, 90);
+          } else {
+            oscParaParar.stop();
+            oscParaParar.disconnect();
+          }
+
           btnSom.innerHTML = `${icone("volume2", 14)} <span>Ouvir tom</span>`;
           return;
         }
@@ -172,13 +219,15 @@
 
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = modo === "fourier" ? "triangle" : "sine";
           osc.frequency.value = 220 * freqFator;
-          gain.gain.value = 0.035;
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          gain.gain.setTargetAtTime(0.045, audioCtx.currentTime, 0.025);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start();
           osciladorAtivo = osc;
+          ganhoAtivo = gain;
+          aplicarModoNoOscilador();
+          osc.start();
           btnSom.innerHTML = `${icone("pause", 14)} <span>Silenciar</span>`;
         } catch (err) {
           global.ConectaUI.mostrarToast("Áudio indisponível", "Seu navegador bloqueou a Web Audio API.", "info");
@@ -194,24 +243,19 @@
         return;
       }
 
-      const estilo = getComputedStyle(document.documentElement);
-      const corBorda = estilo.getPropertyValue("--border").trim() || "#e2e8f0";
-      const corAccent = estilo.getPropertyValue("--accent").trim() || "#2563eb";
-      const corIndigo = estilo.getPropertyValue("--indigo").trim() || "#4f46e5";
-
       ctx.clearRect(0, 0, w, h);
 
       // Linha central (eixo de equilíbrio de pressão)
       ctx.beginPath();
-      ctx.strokeStyle = corBorda;
+      ctx.strokeStyle = cores.border;
       ctx.lineWidth = 1;
       ctx.moveTo(0, h / 2);
       ctx.lineTo(w, h / 2);
       ctx.stroke();
 
       const grad = ctx.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, corAccent);
-      grad.addColorStop(1, corIndigo);
+      grad.addColorStop(0, cores.accent);
+      grad.addColorStop(1, cores.indigo);
 
       ctx.beginPath();
       ctx.strokeStyle = grad;
@@ -236,7 +280,9 @@
       requestAnimationFrame(desenhar);
     }
 
+    atualizarCores();
     ajustarResolucao();
+    document.addEventListener("conecta:tema-alterado", atualizarCores);
     window.addEventListener("resize", ajustarResolucao);
     requestAnimationFrame(desenhar);
   }
