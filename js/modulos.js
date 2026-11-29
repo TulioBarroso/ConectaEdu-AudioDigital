@@ -299,7 +299,7 @@
         <li class="pending-item">
           <div>
             <div class="pending-item-title">Quiz Interativo de Áudio Digital</div>
-            <div class="pending-item-sub">5 questões sorteadas de um banco com 15+ perguntas</div>
+            <div class="pending-item-sub">5 questões sorteadas de um banco com 20 perguntas</div>
           </div>
           <a href="quiz.html" class="btn btn-outline btn-sm">
             <span>Fazer Quiz</span>

@@ -200,7 +200,7 @@
                     ${icone("helpCircle", 17)}
                     <span class="nav-item-label">Quiz Interativo</span>
                   </span>
-                  <span class="nav-pill">${resumo.melhorNota !== null ? resumo.melhorNota + "%" : "15+ Q"}</span>
+                  <span class="nav-pill">${resumo.melhorNota !== null ? resumo.melhorNota + "%" : "20 Q"}</span>
                 </a>
               </li>
             </ul>
