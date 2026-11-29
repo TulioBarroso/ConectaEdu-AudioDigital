@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConectaEdu — Capítulo 03: Processamento Digital do Som</title>
+  <meta
+    name="description"
+    content="Capítulo 03 de Áudio Digital: processamento no domínio do tempo, processamento no domínio da frequência e equalizador gráfico."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/variaveis.css" />
+  <link rel="stylesheet" href="css/componentes.css" />
+  <link rel="stylesheet" href="css/estilo.css" />
+
+  <script>
+    try {
+      const salvo = JSON.parse(localStorage.getItem("conectaedu_audio_digital_v1") || "{}");
+      if (salvo.tema === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body data-page="capitulo3.html" data-title="Cap. 03 · Processamento Digital do Som" data-capitulo="3">
+  <div class="app-shell">
+    <div id="sidebar-slot"></div>
+
+    <div class="main-area">
+      <div id="topbar-slot"></div>
+
+      <main class="page-container">
+        <header class="card chapter-header animate-in">
+          <div class="chapter-meta-row">
+            <span class="chapter-kicker">CAPÍTULO 03 · SLIDES 27–30</span>
+            <span class="badge badge-neutral">Duração estimada: 18 min</span>
+          </div>
+          <h1 class="chapter-title">Processamento Digital do Som</h1>
+          <p class="chapter-lead">
+            Classificação das operações de processamento digital entre domínio do tempo (amostras isoladas)
+            e domínio da frequência (sequências de amostras), além do funcionamento prático de um equalizador gráfico.
+          </p>
+        </header>
+
+        <div class="chapter-layout">
+          <div class="chapter-main">
+            <!-- Seção 3.1: Domínio do Tempo vs. Domínio da Frequência (Slides 27–29) -->
+            <section class="card lesson-section" id="sec-dominios">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">3.1 Domínio do Tempo e Domínio da Frequência</h2>
+                <span class="slide-ref">Slides 27–29</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  Uma vez que o som foi convertido em sequências numéricas, as operações de processamento digital
+                  dividem-se em dois domínios complementares conforme o escopo dos dados analisados (Slide 27):
+                </p>
+              </div>
+
+              <div class="compare-grid">
+                <div class="compare-card">
+                  <h3>Processamento no Domínio do Tempo</h3>
+                  <p>
+                    Operações feitas diretamente sobre as <strong>amostras separadas</strong> (Slide 28):
+                  </p>
+                  <ul class="lesson-list" style="margin-top:8px;">
+                    <li>armazenar e recuperar arquivos de som;</li>
+                    <li>cortar, copiar e colar segmentos de arquivos de som;</li>
+                    <li>realçar, atenuar e mixar segmentos de arquivos de som.</li>
+                  </ul>
+                </div>
+
+                <div class="compare-card">
+                  <h3>Processamento no Domínio da Frequência</h3>
+                  <p>
+                    Operações que requerem a <strong>análise de sequências de amostras</strong> de som (Slide 29):
+                  </p>
+                  <ul class="lesson-list" style="margin-top:8px;">
+                    <li>filtragem digital e recuperação de gravações;</li>
+                    <li>ajustes de duração e altura de amostras de som;</li>
+                    <li>várias técnicas de síntese musical;</li>
+                    <li>identificação e reconhecimento de voz.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Mídia Obrigatória 5: Vídeo -->
+              <div class="media-slot" data-midia-slot="video">
+                <div class="media-slot-bar">
+                  <div class="media-slot-info">
+                    <span>Mídia 05 · Vídeo (Edição no Tempo e Filtragem na Frequência)</span>
+                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                  </div>
+                  <code class="media-slot-path">assets/video/processamento-tempo-frequencia.webm</code>
+                </div>
+                <div class="media-slot-body">
+                  <video
+                    class="video-frame"
+                    controls
+                    preload="metadata"
+                    src="assets/video/processamento-tempo-frequencia.webm"
+                    data-midia-alvo="video"
+                  >
+                    Seu navegador não suporta a reprodução de vídeo HTML5.
+                  </video>
+                  <p class="media-figure" style="margin-top:10px;">
+                    <span style="font-size:0.8125rem; color:var(--text-muted);">
+                      Demonstração animada em vídeo: na primeira parte, corte e atenuação amostra a amostra (domínio do tempo);
+                      na segunda parte, atuação de filtros por banda espectral (domínio da frequência).
+                    </span>
+                  </p>
+                </div>
+                <div class="media-slot-foot">
+                  <span>Arquivo atual: <strong data-midia-arquivo-atual>processamento-tempo-frequencia.webm</strong></span>
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <label class="file-replace-label">
+                      <span>Carregar vídeo local (.mp4/.webm)</span>
+                      <input type="file" accept="video/mp4,video/webm" class="file-replace-input" />
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
+                      Registrar visualização
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Seção 3.2: Equalizador Gráfico (Slide 30) -->
+            <section class="card lesson-section" id="sec-equalizador">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">3.2 Equalizador Gráfico</h2>
+                <span class="slide-ref">Slide 30</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  Um exemplo clássico de aplicação no domínio da frequência é o <strong>equalizador gráfico</strong>.
+                  Nele, o espectro audível é dividido em bandas com frequências centrais fixas — no exemplo do Slide 30:
+                  <strong>31, 62, 125, 250, 500, 1k, 2k, 4k, 8k e 16k Hz</strong> — permitindo atenuar ou realçar
+                  cada faixa de forma independente em decibéis (dB), além de oferecer opção de <em>Bypass</em> (comparação sem filtro) e <em>Preview</em>.
+                </p>
+              </div>
+
+              <!-- Mídia Obrigatória 1 (também usada no Cap. 3): Imagem Matricial -->
+              <div class="media-slot" data-midia-slot="matricial">
+                <div class="media-slot-bar">
+                  <div class="media-slot-info">
+                    <span>Mídia 01 · Imagem Matricial (Referência de Equalizador Gráfico)</span>
+                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                  </div>
+                  <code class="media-slot-path">assets/img/equalizador-grafico.png</code>
+                </div>
+                <div class="media-slot-body">
+                  <figure class="media-figure">
+                    <img
+                      src="assets/img/equalizador-grafico.png"
+                      alt="Captura ilustrativa de um equalizador gráfico de 10 bandas entre 31 Hz e 16 kHz com ganhos em dB"
+                      data-midia-alvo="img"
+                    />
+                    <figcaption>
+                      Referência matricial (PNG) reproduzindo a curva do Slide 30: realce nos médios (500 Hz em +10,1 dB e 1 kHz em +9,3 dB)
+                      e atenuação intensa nos extremos (31 Hz em &minus;30,9 dB e 8 kHz em &minus;37,1 dB).
+                    </figcaption>
+                  </figure>
+                </div>
+                <div class="media-slot-foot">
+                  <span>Arquivo atual: <strong data-midia-arquivo-atual>equalizador-grafico.png</strong></span>
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <label class="file-replace-label">
+                      <span>Carregar imagem local (.png/.jpg)</span>
+                      <input type="file" accept="image/png,image/jpeg,image/webp" class="file-replace-input" />
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
+                      Registrar visualização
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Laboratório Interativo: Equalizador Gráfico 10 Bandas -->
+              <div class="lab-box" data-lab="equalizador">
+                <div class="lab-header">
+                  <div>
+                    <h3 class="lab-title">Equalizador Gráfico Interativo (10 Bandas)</h3>
+                    <p class="lab-subtitle">
+                      Ajuste o ganho (dB) nas 10 frequências centrais do Slide 30 e teste em tempo real com a Web Audio API.
+                    </p>
+                  </div>
+
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600; cursor:pointer;">
+                      <input type="checkbox" id="eq-bypass" />
+                      <span>Bypass</span>
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-eq-slide30">Preset Slide 30</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-eq-reset">Reset Bands</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-eq-preview">
+                      <span>Preview</span>
+                    </button>
+                  </div>
+                </div>
+
+                <canvas class="lab-canvas" id="lab-eq-canvas" style="height:170px;" aria-label="Curva de resposta em frequência do equalizador"></canvas>
+
+                <div class="eq-bands-grid" id="eq-bands-grid"></div>
+              </div>
+            </section>
+
+            <!-- Navegação do Capítulo -->
+            <nav class="card chapter-pager" aria-label="Navegação entre capítulos">
+              <a href="capitulo2.html" class="btn btn-outline">
+                <span>&larr; Voltar ao Cap. 02</span>
+              </a>
+
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" data-btn-concluir-capitulo>
+                  <span>Marcar como concluído</span>
+                </button>
+                <a href="capitulo4.html" class="btn btn-outline">
+                  <span>Avançar para Cap. 04 &rarr;</span>
+                </a>
+              </div>
+            </nav>
+          </div>
+
+          <aside class="card chapter-toc-card" aria-label="Neste capítulo">
+            <h2 class="chapter-toc-title">Neste capítulo</h2>
+            <nav class="chapter-toc-list">
+              <a href="#sec-dominios" class="chapter-toc-link is-active">3.1 Tempo vs. Frequência</a>
+              <a href="#sec-equalizador" class="chapter-toc-link">3.2 Equalizador Gráfico</a>
+            </nav>
+
+            <div class="chapter-toc-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-btn-concluir-capitulo>
+                <span>Marcar como concluído</span>
+              </button>
+              <a href="modulos.html" class="btn btn-ghost btn-sm">Ver todos os módulos</a>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/dados-curso.js"></script>
+  <script src="js/icones.js"></script>
+  <script src="js/armazenamento.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/principal.js"></script>
+  <script src="js/interativos.js"></script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConectaEdu — Capítulo 04: Compressão e Formatos de Áudio</title>
+  <meta
+    name="description"
+    content="Capítulo 04 de Áudio Digital: codecs de áudio, princípios de compressão, PCM/ADPCM/MP3, tabela comparativa MPEG e AC-3, formatos de armazenamento e MIDI."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/variaveis.css" />
+  <link rel="stylesheet" href="css/componentes.css" />
+  <link rel="stylesheet" href="css/estilo.css" />
+
+  <script>
+    try {
+      const salvo = JSON.parse(localStorage.getItem("conectaedu_audio_digital_v1") || "{}");
+      if (salvo.tema === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body data-page="capitulo4.html" data-title="Cap. 04 · Compressão e Formatos de Áudio" data-capitulo="4">
+  <div class="app-shell">
+    <div id="sidebar-slot"></div>
+
+    <div class="main-area">
+      <div id="topbar-slot"></div>
+
+      <main class="page-container">
+        <header class="card chapter-header animate-in">
+          <div class="chapter-meta-row">
+            <span class="chapter-kicker">CAPÍTULO 04 · SLIDES 31–35</span>
+            <span class="badge badge-neutral">Duração estimada: 20 min</span>
+          </div>
+          <h1 class="chapter-title">Compressão e Formatos de Áudio</h1>
+          <p class="chapter-lead">
+            Codecs de compactação, princípios de redução de redundância, comparação entre codificações (PCM, ADPCM, MPEG e AC-3),
+            formatos clássicos de armazenamento e síntese musical via eventos MIDI.
+          </p>
+        </header>
+
+        <div class="chapter-layout">
+          <div class="chapter-main">
+            <!-- Seção 4.1: Codecs e Princípios de Compressão (Slides 31–32) -->
+            <section class="card lesson-section" id="sec-compressao">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">4.1 Codecs e Princípios de Compressão de Áudio</h2>
+                <span class="slide-ref">Slides 31–32</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  Nos sistemas operacionais e aplicações multimídia, os <strong>codecs de áudio</strong>
+                  (codificadores/decodificadores) aplicam técnicas de compactação para reduzir a taxa de bits sem degradar
+                  inaceitavelmente a qualidade percebida — como os codecs clássicos de telefonia e multimídia mostrados no Slide 31
+                  (Microsoft PCM, ADPCM, CCITT G.711, GSM 6.10, G.723.1, TrueSpeech).
+                </p>
+                <p>
+                  Segundo o Slide 32, a compressão de áudio baseia-se em quatro princípios fundamentais:
+                </p>
+              </div>
+
+              <div class="compare-grid">
+                <div class="compare-card">
+                  <h3>Redundância Estatística</h3>
+                  <p>
+                    Explora a distribuição estatística dos valores de amostra no sinal.
+                    <em>Nota técnica:</em> embora o texto do Slide 32 mencione "mais bits para valores mais comuns", na teoria da informação
+                    (codificação de entropia) atribuem-se <strong>menos bits</strong> aos valores mais frequentes para reduzir o tamanho total.
+                  </p>
+                </div>
+
+                <div class="compare-card">
+                  <h3>Redundância Temporal</h3>
+                  <p>
+                    Aproveita a forte <strong>correlação entre valores de amostras vizinhas</strong> (redundância inter-amostra),
+                    codificando apenas diferenças entre amostras consecutivas.
+                  </p>
+                </div>
+
+                <div class="compare-card">
+                  <h3>Redundância do Conhecimento</h3>
+                  <p>
+                    Consiste em explorar conhecimento prévio partilhado entre codificador e descodificador
+                    (por exemplo, modelos de produção de voz ou tabelas conhecidas).
+                  </p>
+                </div>
+
+                <div class="compare-card">
+                  <h3>Sistema Humano de Audição</h3>
+                  <p>
+                    Utiliza propriedades psicoacústicas da audição humana para descartar componentes pouco audíveis
+                    e <strong>aumentar a qualidade subjetiva</strong> do sinal de áudio.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Seção 4.2: Codificações e Comparação de Algoritmos (Slides 33–34) -->
+            <section class="card lesson-section" id="sec-algoritmos">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">4.2 Formas de Codificação e Comparação de Algoritmos</h2>
+                <span class="slide-ref">Slides 33–34</span>
+              </div>
+
+              <ul class="lesson-list">
+                <li><strong>PCM:</strong> áudio não comprimido (amostras quantizadas diretamente).</li>
+                <li><strong>ADPCM:</strong> codificação diferencial adaptativa (registra diferenças entre amostras vizinhas com passo adaptativo).</li>
+                <li><strong>MP3:</strong> MPEG camada 3 (compressão perceptual baseada no sistema auditivo humano).</li>
+              </ul>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Algoritmo (Slide 34)</th>
+                      <th>Débito (Kb/seg)</th>
+                      <th>Qualidade</th>
+                      <th>Aplicação</th>
+                      <th>Disponível desde</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>MPEG Camada 1</strong></td>
+                      <td class="mono">32–448</td>
+                      <td>Boa a 192 Kbps/canal</td>
+                      <td>DCC</td>
+                      <td class="mono">1991</td>
+                    </tr>
+                    <tr>
+                      <td><strong>MPEG Camada 2</strong></td>
+                      <td class="mono">32–384</td>
+                      <td>Boa a 256 Kbps/canal</td>
+                      <td>Difusão de Áudio Digital, CD-I, DVD</td>
+                      <td class="mono">1991</td>
+                    </tr>
+                    <tr>
+                      <td><strong>MPEG Camada 3</strong></td>
+                      <td class="mono">32–320</td>
+                      <td>Boa a 96 Kbps/canal</td>
+                      <td>Música digital / streaming <em>(em branco no slide)</em></td>
+                      <td class="mono">1993</td>
+                    </tr>
+                    <tr>
+                      <td><strong>AC-3 Dolby</strong></td>
+                      <td class="mono">32–640</td>
+                      <td>Boa a 384 Kbps/5.1 canais</td>
+                      <td>HDTV, Cabo, DVD</td>
+                      <td class="mono">1991</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Mídia Obrigatória 3 (também no Cap. 4): Áudio Digitalizado -->
+              <div class="media-slot" data-midia-slot="audio">
+                <div class="media-slot-bar">
+                  <div class="media-slot-info">
+                    <span>Mídia 03 · Áudio Digitalizado (PCM Não Comprimido vs. Codificação Reduzida)</span>
+                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                  </div>
+                  <code class="media-slot-path">assets/audio/</code>
+                </div>
+                <div class="media-slot-body">
+                  <div class="audio-compare-grid">
+                    <div class="audio-sample-card">
+                      <h4>PCM 16 bits · 44,1 kHz (Sem compressão)</h4>
+                      <p>Representação direta de alta fidelidade (equivalente a WAV / CD Audio).</p>
+                      <audio controls preload="metadata" src="assets/audio/audio-44khz-cd.wav" data-midia-alvo="audio"></audio>
+                    </div>
+
+                    <div class="audio-sample-card">
+                      <h4>Codificação Diferencial 4 bits (Simulação ADPCM)</h4>
+                      <p>Menor taxa por amostra por codificação diferencial, com leve ruído granular perceptível.</p>
+                      <audio controls preload="metadata" src="assets/audio/audio-adpcm-4bit.wav"></audio>
+                    </div>
+                  </div>
+                </div>
+                <div class="media-slot-foot">
+                  <span>Arquivos em <code>assets/audio/</code>: <strong data-midia-arquivo-atual>audio-44khz-cd.wav / audio-adpcm-4bit.wav</strong></span>
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <label class="file-replace-label">
+                      <span>Carregar áudio local (.wav/.mp3/.ogg)</span>
+                      <input type="file" accept="audio/*" class="file-replace-input" />
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
+                      Registrar audição
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Comparador de Codecs -->
+              <div class="lab-box" data-lab="codecs">
+                <div class="lab-header">
+                  <div>
+                    <h3 class="lab-title">Comparador de Taxa e Tamanho por Algoritmo</h3>
+                    <p class="lab-subtitle">
+                      Compare o tamanho aproximado de uma faixa estéreo (ou 5.1 no AC-3) usando os débitos dos Slides 25 e 34.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="lab-controls-grid lab-controls-grid-2">
+                  <label class="slider-field">
+                    <span class="slider-label-row"><span>Algoritmo / Codec</span></span>
+                    <select id="codec-algoritmo" class="modal-input" style="margin-top:0; padding:8px 10px;">
+                      <option value="pcm_cd">PCM Não Comprimido (CD 16-bit Estéreo)</option>
+                      <option value="mpeg1">MPEG Camada 1 (192 kbps/canal · Slide 34)</option>
+                      <option value="mpeg2">MPEG Camada 2 (256 kbps/canal · Slide 34)</option>
+                      <option value="mpeg3_96" selected>MPEG Camada 3 / MP3 (96 kbps/canal · Slide 34)</option>
+                      <option value="mpeg3_50">MP3 Otimizado (50 kbps/canal · Slide 25)</option>
+                      <option value="ac3">AC-3 Dolby (384 kbps / 5.1 canais · Slide 34)</option>
+                    </select>
+                  </label>
+
+                  <label class="slider-field">
+                    <span class="slider-label-row"><span>Duração da faixa</span></span>
+                    <select id="codec-duracao" class="modal-input" style="margin-top:0; padding:8px 10px;">
+                      <option value="60">1 minuto (60 s)</option>
+                      <option value="180" selected>3 minutos (180 s)</option>
+                      <option value="300">5 minutos (300 s)</option>
+                      <option value="3600">60 minutos (3600 s)</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="lab-metrics-row lab-metrics-row-3">
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Taxa combinada</div>
+                    <div class="lab-metric-val" id="codec-out-taxa">192 kbps</div>
+                  </div>
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Tamanho resultante</div>
+                    <div class="lab-metric-val" id="codec-out-tamanho">4.12 MB</div>
+                  </div>
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Redução frente ao PCM</div>
+                    <div class="lab-metric-val is-ok" id="codec-out-fator">7.4:1</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Seção 4.3: Formatos de Armazenamento e Música MIDI (Slide 35) -->
+            <section class="card lesson-section" id="sec-formatos">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">4.3 Formatos de Armazenamento e Música MIDI</h2>
+                <span class="slide-ref">Slide 35</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  Os formatos de arquivos de áudio para armazenamento encapsulam áudio PCM sem compactação ou fluxos comprimidos
+                  por diferentes algoritmos e plataformas (Slide 35):
+                </p>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Extensão / Tipo</th>
+                      <th>Comentários (Slide 35)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="mono">aiff</td><td>Áudio não compactado, tipicamente 16 bits/amostra. Pode ter outra resolução, tipicamente usado em Mac/Unix.</td></tr>
+                    <tr><td class="mono">au</td><td>Usa compressão mu-law. Usado em plataformas Sun.</td></tr>
+                    <tr><td class="mono">mov</td><td>Vídeo QuickTime.</td></tr>
+                    <tr><td class="mono">mpa/mp2</td><td>Formato MPEG áudio. São usadas várias camadas para compromisso entre a complexidade e o desempenho.</td></tr>
+                    <tr><td class="mono">mp3</td><td>Camada 3 do MPEG áudio.</td></tr>
+                    <tr><td class="mono">qt</td><td>Formato QuickTime. Proprietário da Apple.</td></tr>
+                    <tr><td class="mono">Ra, ram</td><td>Formato Real Áudio. Proprietário da Real Networks. Suporta áudio ao vivo na Internet.</td></tr>
+                    <tr><td class="mono">wav</td><td>Áudio não compactado, tipicamente 16 bits/amostra (PCM).</td></tr>
+                    <tr><td class="mono">wma</td><td>Áudio usado no Windows Media. Proprietário da Microsoft.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Mídia Obrigatória 6: Música MIDI -->
+              <div class="media-slot" data-midia-slot="midi">
+                <div class="media-slot-bar">
+                  <div class="media-slot-info">
+                    <span>Mídia 06 · Música MIDI (Síntese por Eventos vs. Áudio Amostrado)</span>
+                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                  </div>
+                  <code class="media-slot-path">assets/midi/tema-multimidia.mid</code>
+                </div>
+                <div class="media-slot-body">
+                  <div class="lesson-prose" style="margin-bottom:12px;">
+                    <p>
+                      Diferente de arquivos WAV ou MP3 que armazenam amostras da forma de onda, um arquivo <strong>MIDI</strong>
+                      guarda apenas instruções musicais (qual nota tocar, canal, velocidade e duração). Por isso, ocupa apenas
+                      algumas centenas de bytes.
+                    </p>
+                  </div>
+
+                  <div class="midi-controls-row">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <button type="button" class="btn btn-primary btn-sm" id="btn-midi-play">
+                        <span>Reproduzir MIDI</span>
+                      </button>
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-midi-stop">
+                        <span>Parar</span>
+                      </button>
+                    </div>
+
+                    <div style="display:flex; gap:14px; font-size:0.8rem; color:var(--text-secondary);">
+                      <span>Tamanho: <strong class="mono" id="midi-stat-tamanho">335 bytes</strong></span>
+                      <span>Eventos: <strong class="mono" id="midi-stat-eventos">34 notas</strong></span>
+                      <span>Duração: <strong class="mono" id="midi-stat-duracao">7.3 s</strong></span>
+                    </div>
+                  </div>
+
+                  <div class="progress progress-sm" style="margin-top:12px;">
+                    <div class="progress-fill" id="midi-progress-fill"></div>
+                  </div>
+
+                  <div class="midi-events-preview" id="midi-events-log" aria-label="Registro dos eventos MIDI do arquivo"></div>
+                </div>
+
+                <div class="media-slot-foot">
+                  <span>Arquivo atual: <strong data-midia-arquivo-atual>tema-multimidia.mid</strong></span>
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <label class="file-replace-label">
+                      <span>Carregar arquivo local (.mid/.midi)</span>
+                      <input type="file" accept=".mid,.midi,audio/midi" class="file-replace-input" />
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
+                      Registrar audição
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Navegação do Capítulo -->
+            <nav class="card chapter-pager" aria-label="Navegação entre capítulos">
+              <a href="capitulo3.html" class="btn btn-outline">
+                <span>&larr; Voltar ao Cap. 03</span>
+              </a>
+
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" data-btn-concluir-capitulo>
+                  <span>Marcar como concluído</span>
+                </button>
+                <a href="quiz.html" class="btn btn-outline">
+                  <span>Ir para o Quiz &rarr;</span>
+                </a>
+              </div>
+            </nav>
+          </div>
+
+          <aside class="card chapter-toc-card" aria-label="Neste capítulo">
+            <h2 class="chapter-toc-title">Neste capítulo</h2>
+            <nav class="chapter-toc-list">
+              <a href="#sec-compressao" class="chapter-toc-link is-active">4.1 Codecs e Compressão</a>
+              <a href="#sec-algoritmos" class="chapter-toc-link">4.2 Codificações e MPEG/AC-3</a>
+              <a href="#sec-formatos" class="chapter-toc-link">4.3 Formatos e MIDI</a>
+            </nav>
+
+            <div class="chapter-toc-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-btn-concluir-capitulo>
+                <span>Marcar como concluído</span>
+              </button>
+              <a href="modulos.html" class="btn btn-ghost btn-sm">Ver todos os módulos</a>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/dados-curso.js"></script>
+  <script src="js/icones.js"></script>
+  <script src="js/armazenamento.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/principal.js"></script>
+  <script src="js/interativos.js"></script>
+</body>
+</html>

@@ -156,12 +156,17 @@
           const url = URL.createObjectURL(arquivo);
           const alvoImg = slot.querySelector("[data-midia-alvo='img']");
           const alvoAudio = slot.querySelector("[data-midia-alvo='audio']");
+          const alvoVideo = slot.querySelector("[data-midia-alvo='video']");
           if (alvoImg) {
             alvoImg.src = url;
           }
           if (alvoAudio) {
             alvoAudio.src = url;
             alvoAudio.load();
+          }
+          if (alvoVideo) {
+            alvoVideo.src = url;
+            alvoVideo.load();
           }
           const nomeEl = slot.querySelector("[data-midia-arquivo-atual]");
           if (nomeEl) nomeEl.textContent = arquivo.name;
@@ -619,11 +624,553 @@
     recalcular();
   }
 
+  /* --------------------------------------------------------------------------
+     Capítulo 3 — Equalizador Gráfico 10 Bandas (Slide 30)
+     -------------------------------------------------------------------------- */
+  function iniciarLabEqualizador() {
+    const lab = document.querySelector("[data-lab='equalizador']");
+    if (!lab) return;
+
+    const bandas = [
+      { freq: 31, label: "31" },
+      { freq: 62, label: "62" },
+      { freq: 125, label: "125" },
+      { freq: 250, label: "250" },
+      { freq: 500, label: "500" },
+      { freq: 1000, label: "1k" },
+      { freq: 2000, label: "2k" },
+      { freq: 4000, label: "4k" },
+      { freq: 8000, label: "8k" },
+      { freq: 16000, label: "16k" }
+    ];
+    const ganhosSlide30 = [-30.9, -5.9, 0.0, 3.3, 10.1, 9.3, 0.0, -7.3, -37.1, 0.0];
+    let ganhos = [...ganhosSlide30];
+    let bypass = false;
+
+    const gridEl = lab.querySelector("#eq-bands-grid");
+    const canvas = lab.querySelector("#lab-eq-canvas");
+    const chkBypass = lab.querySelector("#eq-bypass");
+    const btnPreview = lab.querySelector("#btn-eq-preview");
+    const btnReset = lab.querySelector("#btn-eq-reset");
+    const btnSlide30 = lab.querySelector("#btn-eq-slide30");
+
+    const ctx = prepararCanvas(canvas);
+    let cores = lerCoresTema();
+    document.addEventListener("conecta:tema-alterado", () => {
+      cores = lerCoresTema();
+      desenharCurva();
+    });
+
+    let audioCtx = null;
+    let srcNode = null;
+    let filtros = [];
+    let masterGain = null;
+
+    function renderizarFaders() {
+      gridEl.innerHTML = bandas
+        .map((b, i) => {
+          const val = ganhos[i];
+          return `
+            <div class="eq-band-col">
+              <span class="eq-db-readout" data-eq-val="${i}">${val > 0 ? "+" : ""}${val.toFixed(1)}</span>
+              <div class="eq-slider-wrap">
+                <input
+                  type="range"
+                  class="eq-slider"
+                  min="-40"
+                  max="20"
+                  step="0.5"
+                  value="${val}"
+                  data-eq-idx="${i}"
+                  aria-label="Ganho em ${b.label} Hz"
+                />
+              </div>
+              <span class="eq-freq-label">${b.label}</span>
+            </div>
+          `;
+        })
+        .join("");
+
+      gridEl.querySelectorAll("[data-eq-idx]").forEach((slider) => {
+        slider.addEventListener("input", () => {
+          const idx = Number(slider.getAttribute("data-eq-idx"));
+          ganhos[idx] = Number(slider.value);
+          const lbl = gridEl.querySelector(`[data-eq-val="${idx}"]`);
+          if (lbl) lbl.textContent = `${ganhos[idx] > 0 ? "+" : ""}${ganhos[idx].toFixed(1)}`;
+          aplicarGanhosNoAudio();
+          desenharCurva();
+        });
+      });
+    }
+
+    function aplicarGanhosNoAudio() {
+      if (!audioCtx || filtros.length === 0) return;
+      filtros.forEach((f, i) => {
+        const g = bypass ? 0 : ganhos[i];
+        f.gain.setTargetAtTime(g, audioCtx.currentTime, 0.03);
+      });
+    }
+
+    function desenharCurva() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const padX = 24;
+      const plotW = w - padX * 2;
+      // 0 dB entre +20 dB e -40 dB (total 60 dB)
+      const dbToY = (db) => {
+        const clamped = Math.max(-40, Math.min(20, db));
+        const frac = (20 - clamped) / 60;
+        return 22 + frac * (h - 44);
+      };
+
+      const yZero = dbToY(0);
+      ctx.strokeStyle = cores.borderStrong;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX, yZero);
+      ctx.lineTo(padX + plotW, yZero);
+      ctx.stroke();
+
+      ctx.fillStyle = cores.textMuted;
+      ctx.font = "600 11px Plus Jakarta Sans, sans-serif";
+      ctx.fillText("Resposta em frequência estimada (31 Hz a 16 kHz) · +20 dB a −40 dB", padX, 14);
+
+      const pts = bandas.map((_, i) => ({
+        x: padX + (i / (bandas.length - 1)) * plotW,
+        y: dbToY(bypass ? 0 : ganhos[i])
+      }));
+
+      ctx.beginPath();
+      ctx.strokeStyle = bypass ? cores.textMuted : cores.accent;
+      ctx.lineWidth = 2.4;
+      pts.forEach((p, idx) => {
+        if (idx === 0) {
+          ctx.moveTo(p.x, p.y);
+        } else {
+          const prev = pts[idx - 1];
+          const midX = (prev.x + p.x) / 2;
+          ctx.bezierCurveTo(midX, prev.y, midX, p.y, p.x, p.y);
+        }
+      });
+      ctx.stroke();
+
+      pts.forEach((p) => {
+        ctx.fillStyle = bypass ? cores.textMuted : cores.accent;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function criarBufferBandaLarga(contexto) {
+      const sr = contexto.sampleRate;
+      const dur = 2.0;
+      const buf = contexto.createBuffer(1, sr * dur, sr);
+      const data = buf.getChannelData(0);
+      // Sinal rico em graves, médios e agudos para tornar audível o efeito das 10 bandas
+      const harmonicos = [62, 125, 250, 500, 1000, 2000, 4000, 8000];
+      for (let i = 0; i < data.length; i++) {
+        const t = i / sr;
+        let soma = 0;
+        for (let h = 0; h < harmonicos.length; h++) {
+          soma += (1 / (h + 1.4)) * Math.sin(2 * Math.PI * harmonicos[h] * t);
+        }
+        const env = 0.65 + 0.35 * Math.sin(2 * Math.PI * 1.5 * t);
+        data[i] = soma * env * 0.22;
+      }
+      return buf;
+    }
+
+    if (btnPreview) {
+      const { icone } = global.ConectaIcones;
+      btnPreview.addEventListener("click", () => {
+        if (srcNode && audioCtx) {
+          const s = srcNode;
+          const g = masterGain;
+          srcNode = null;
+          masterGain = null;
+          g.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.02);
+          setTimeout(() => {
+            try {
+              s.stop();
+              s.disconnect();
+            } catch (e) {}
+          }, 80);
+          btnPreview.innerHTML = `${icone("volume2", 15)} <span>Preview</span>`;
+          return;
+        }
+        try {
+          const AudioContext = global.AudioContext || global.webkitAudioContext;
+          if (!audioCtx) audioCtx = new AudioContext();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const source = audioCtx.createBufferSource();
+          source.buffer = criarBufferBandaLarga(audioCtx);
+          source.loop = true;
+
+          filtros = bandas.map((b, i) => {
+            const flt = audioCtx.createBiquadFilter();
+            flt.type = i === 0 ? "lowshelf" : i === bandas.length - 1 ? "highshelf" : "peaking";
+            flt.frequency.value = b.freq;
+            flt.Q.value = 1.4;
+            flt.gain.value = bypass ? 0 : ganhos[i];
+            return flt;
+          });
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          gain.gain.setTargetAtTime(0.45, audioCtx.currentTime, 0.03);
+
+          let prev = source;
+          filtros.forEach((f) => {
+            prev.connect(f);
+            prev = f;
+          });
+          prev.connect(gain);
+          gain.connect(audioCtx.destination);
+          source.start();
+
+          srcNode = source;
+          masterGain = gain;
+          btnPreview.innerHTML = `${icone("pause", 15)} <span>Parar Preview</span>`;
+        } catch (err) {
+          global.ConectaUI.mostrarToast("Áudio indisponível", "Não foi possível iniciar a Web Audio API.", "info");
+        }
+      });
+    }
+
+    if (chkBypass) {
+      chkBypass.addEventListener("change", () => {
+        bypass = chkBypass.checked;
+        aplicarGanhosNoAudio();
+        desenharCurva();
+      });
+    }
+
+    if (btnReset) {
+      btnReset.addEventListener("click", () => {
+        ganhos = bandas.map(() => 0.0);
+        renderizarFaders();
+        aplicarGanhosNoAudio();
+        desenharCurva();
+      });
+    }
+
+    if (btnSlide30) {
+      btnSlide30.addEventListener("click", () => {
+        ganhos = [...ganhosSlide30];
+        renderizarFaders();
+        aplicarGanhosNoAudio();
+        desenharCurva();
+      });
+    }
+
+    renderizarFaders();
+    desenharCurva();
+    window.addEventListener("resize", desenharCurva);
+  }
+
+  /* --------------------------------------------------------------------------
+     Capítulo 4 — Player MIDI em JavaScript (SMF Parser + Web Audio API)
+     -------------------------------------------------------------------------- */
+  const TEMA_MULTIMIDIA_MIDI_B64 =
+    "TVRoZAAAAAYAAAABAeBNVHJrAAABOQD/UQMHoSAAwAAAkDxcAJAwRIFwgDwAAIAwAACQQFyBcIBAAACQQ1yBcIBDAACQSFyBcIBIAACQR1wAkDtEgXCARwAAgDsAAJBDXIFwgEMAAJBAXIFwgEAAAJBDXIFwgEMAAJBBXACQNUSBcIBBAACANQAAkEVcgXCARQAAkEhcgXCASAAAkE1cgXCATQAAkExcAJBARIFwgEwAAIBAAACQSFyBcIBIAACQQ1yDYIBDAACQPlyBcIA+AACQQVwAkDVEgXCAQQAAgDUAAJBFXIFwgEUAAJBKXIFwgEoAAJBIXIFwgEgAAJBHXACQO0SBcIBHAACAOwAAkENcgXCAQwAAkEBcgXCAQAAAkDxcgXCAPAAAkEBcAJA0RIFwgEAAAIA0AACQQ1yBcIBDAACQSFyDYIBIAAD/LwA=";
+
+  function decodificarBase64Bytes(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function parsearArquivoMidi(bytes) {
+    let pos = 0;
+    const readStr = (n) => {
+      let s = "";
+      for (let i = 0; i < n && pos < bytes.length; i++) s += String.fromCharCode(bytes[pos++]);
+      return s;
+    };
+    const readU32 = () =>
+      ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
+    const readU16 = () => (bytes[pos++] << 8) | bytes[pos++];
+    const readVLQ = () => {
+      let val = 0;
+      while (pos < bytes.length) {
+        const b = bytes[pos++];
+        val = (val << 7) | (b & 0x7f);
+        if ((b & 0x80) === 0) break;
+      }
+      return val;
+    };
+
+    if (readStr(4) !== "MThd") throw new Error("Cabeçalho MThd inválido.");
+    const hdrLen = readU32();
+    const formato = readU16();
+    const numTrilhas = readU16();
+    const divisao = readU16();
+    if (hdrLen > 6) pos += hdrLen - 6;
+
+    const tpq = divisao & 0x8000 ? 480 : divisao;
+    let usPorSeminima = 500000;
+    const notas = [];
+
+    for (let tr = 0; tr < numTrilhas; tr++) {
+      if (readStr(4) !== "MTrk") break;
+      const trLen = readU32();
+      const trFim = pos + trLen;
+      let tick = 0;
+      let runningStatus = 0;
+      const ativas = new Map();
+
+      while (pos < trFim) {
+        tick += readVLQ();
+        let status = bytes[pos];
+        if (status < 0x80) {
+          status = runningStatus;
+        } else {
+          pos++;
+          if (status < 0xf0) runningStatus = status;
+        }
+
+        if (status === 0xff) {
+          const metaTipo = bytes[pos++];
+          const len = readVLQ();
+          if (metaTipo === 0x51 && len === 3) {
+            usPorSeminima = (bytes[pos] << 16) | (bytes[pos + 1] << 8) | bytes[pos + 2];
+          }
+          pos += len;
+        } else if (status === 0xf0 || status === 0xf7) {
+          const len = readVLQ();
+          pos += len;
+        } else {
+          const tipo = status & 0xf0;
+          const canal = status & 0x0f;
+          const d1 = bytes[pos++];
+          const d2 = tipo !== 0xc0 && tipo !== 0xd0 ? bytes[pos++] : 0;
+
+          if (tipo === 0x90 && d2 > 0) {
+            ativas.set(`${canal}-${d1}`, { tickInicio: tick, nota: d1, vel: d2, canal });
+          } else if (tipo === 0x80 || (tipo === 0x90 && d2 === 0)) {
+            const chave = `${canal}-${d1}`;
+            const inicio = ativas.get(chave);
+            if (inicio) {
+              notas.push({
+                ...inicio,
+                tickFim: Math.max(tick, inicio.tickInicio + 60)
+              });
+              ativas.delete(chave);
+            }
+          }
+        }
+      }
+      pos = trFim;
+    }
+
+    const segPorTick = usPorSeminima / 1000000 / tpq;
+    const eventos = notas
+      .map((n) => ({
+        nota: n.nota,
+        vel: n.vel,
+        canal: n.canal,
+        inicioSeg: n.tickInicio * segPorTick,
+        durSeg: (n.tickFim - n.tickInicio) * segPorTick
+      }))
+      .sort((a, b) => a.inicioSeg - b.inicioSeg);
+
+    const duracaoTotal = eventos.reduce((m, e) => Math.max(m, e.inicioSeg + e.durSeg), 0);
+    return { formato, numTrilhas, tamanhoBytes: bytes.length, eventos, duracaoTotal };
+  }
+
+  function nomeNotaMidi(n) {
+    const nomes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    return `${nomes[n % 12]}${Math.floor(n / 12) - 1}`;
+  }
+
+  function iniciarPlayerMidi() {
+    const slot = document.querySelector("[data-midia-slot='midi']");
+    if (!slot) return;
+
+    const btnPlay = slot.querySelector("#btn-midi-play");
+    const btnStop = slot.querySelector("#btn-midi-stop");
+    const fileInput = slot.querySelector(".file-replace-input");
+    const infoTamanho = slot.querySelector("#midi-stat-tamanho");
+    const infoEventos = slot.querySelector("#midi-stat-eventos");
+    const infoDuracao = slot.querySelector("#midi-stat-duracao");
+    const logEl = slot.querySelector("#midi-events-log");
+    const progBar = slot.querySelector("#midi-progress-fill");
+    const nomeArquivoEl = slot.querySelector("[data-midia-arquivo-atual]");
+
+    let midiAtual = parsearArquivoMidi(decodificarBase64Bytes(TEMA_MULTIMIDIA_MIDI_B64));
+    let audioCtx = null;
+    let tocando = false;
+    let timers = [];
+    let rafId = null;
+    let inicioAudioTime = 0;
+
+    function atualizarResumoMidi() {
+      if (infoTamanho) infoTamanho.textContent = `${midiAtual.tamanhoBytes} bytes`;
+      if (infoEventos) infoEventos.textContent = `${midiAtual.eventos.length} notas`;
+      if (infoDuracao) infoDuracao.textContent = `${midiAtual.duracaoTotal.toFixed(1)} s`;
+      if (logEl) {
+        logEl.innerHTML = midiAtual.eventos
+          .slice(0, 12)
+          .map(
+            (ev) =>
+              `t=${ev.inicioSeg.toFixed(2)}s · NoteOn ch=${ev.canal} nota=${nomeNotaMidi(ev.nota)} (${ev.nota}) vel=${ev.vel} dur=${ev.durSeg.toFixed(2)}s`
+          )
+          .join("<br>");
+      }
+    }
+
+    function pararMidi() {
+      tocando = false;
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      if (progBar) progBar.style.width = "0%";
+      if (btnPlay) {
+        const { icone } = global.ConectaIcones;
+        btnPlay.innerHTML = `${icone("play", 15)} <span>Reproduzir MIDI</span>`;
+      }
+    }
+
+    function tocarNotaSintetizada(ev, quando) {
+      if (!audioCtx) return;
+      const freq = 440 * Math.pow(2, (ev.nota - 69) / 12);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = ev.nota < 55 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq, quando);
+
+      const amp = (ev.vel / 127) * 0.14;
+      gain.gain.setValueAtTime(0.0001, quando);
+      gain.gain.linearRampToValueAtTime(amp, quando + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0005, quando + ev.durSeg + 0.05);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(quando);
+      osc.stop(quando + ev.durSeg + 0.08);
+    }
+
+    if (btnPlay) {
+      btnPlay.addEventListener("click", () => {
+        if (tocando) {
+          pararMidi();
+          return;
+        }
+        try {
+          const AudioContext = global.AudioContext || global.webkitAudioContext;
+          if (!audioCtx) audioCtx = new AudioContext();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          tocando = true;
+          const { icone } = global.ConectaIcones;
+          btnPlay.innerHTML = `${icone("pause", 15)} <span>Pausar</span>`;
+
+          inicioAudioTime = audioCtx.currentTime + 0.05;
+          midiAtual.eventos.forEach((ev) => {
+            tocarNotaSintetizada(ev, inicioAudioTime + ev.inicioSeg);
+          });
+
+          const btnMarcar = slot.querySelector("[data-midia-confirmar]");
+          if (btnMarcar && !btnMarcar.disabled) btnMarcar.click();
+
+          const fimMs = (midiAtual.duracaoTotal + 0.25) * 1000;
+          timers.push(setTimeout(pararMidi, fimMs));
+
+          function animarProgresso() {
+            if (!tocando || !audioCtx) return;
+            const decorrido = Math.max(0, audioCtx.currentTime - inicioAudioTime);
+            const pct = Math.min(100, (decorrido / Math.max(midiAtual.duracaoTotal, 0.1)) * 100);
+            if (progBar) progBar.style.width = `${pct}%`;
+            if (pct < 100) rafId = requestAnimationFrame(animarProgresso);
+          }
+          rafId = requestAnimationFrame(animarProgresso);
+        } catch (err) {
+          global.ConectaUI.mostrarToast("Áudio indisponível", "Web Audio API bloqueada pelo navegador.", "info");
+        }
+      });
+    }
+
+    if (btnStop) {
+      btnStop.addEventListener("click", pararMidi);
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener("change", (e) => {
+        const arq = e.target.files && e.target.files[0];
+        if (!arq) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            pararMidi();
+            midiAtual = parsearArquivoMidi(new Uint8Array(reader.result));
+            if (nomeArquivoEl) nomeArquivoEl.textContent = arq.name;
+            atualizarResumoMidi();
+            global.ConectaUI.mostrarToast("MIDI carregado", `${arq.name} (${midiAtual.eventos.length} notas).`, "music");
+          } catch (err) {
+            global.ConectaUI.mostrarToast("Arquivo inválido", "Não foi possível ler este arquivo MIDI.", "info");
+          }
+        };
+        reader.readAsArrayBuffer(arq);
+      });
+    }
+
+    atualizarResumoMidi();
+  }
+
+  /* --------------------------------------------------------------------------
+     Capítulo 4 — Comparador de Algoritmos e Taxas (Slides 33–35)
+     -------------------------------------------------------------------------- */
+  function iniciarLabCodecs() {
+    const lab = document.querySelector("[data-lab='codecs']");
+    if (!lab) return;
+
+    const selAlg = lab.querySelector("#codec-algoritmo");
+    const selDur = lab.querySelector("#codec-duracao");
+    const outTaxa = lab.querySelector("#codec-out-taxa");
+    const outTamanho = lab.querySelector("#codec-out-tamanho");
+    const outFator = lab.querySelector("#codec-out-fator");
+
+    // Taxas baseadas estritamente nos Slides 25, 33 e 34 (estéreo = 2 canais para MPEG)
+    const algoritmos = {
+      pcm_cd: { kbpsTotal: 1411.2, label: "1.411,2 kbps (estéreo)" },
+      mpeg1: { kbpsTotal: 384, label: "384 kbps (192 kbps/canal · Slide 34)" },
+      mpeg2: { kbpsTotal: 512, label: "512 kbps (256 kbps/canal · Slide 34)" },
+      mpeg3_96: { kbpsTotal: 192, label: "192 kbps (96 kbps/canal · Slide 34)" },
+      mpeg3_50: { kbpsTotal: 100, label: "100 kbps (50 kbps/canal · Slide 25)" },
+      ac3: { kbpsTotal: 384, label: "384 kbps (5.1 canais · Slide 34)" }
+    };
+
+    function atualizar() {
+      const alg = algoritmos[selAlg.value] || algoritmos.mpeg3_96;
+      const seg = Number(selDur.value) || 180;
+      const mb = (alg.kbpsTotal * 1000 * seg) / 8 / (1024 * 1024);
+      const mbPcm = (1411.2 * 1000 * seg) / 8 / (1024 * 1024);
+      const razao = mbPcm / Math.max(mb, 0.001);
+
+      outTaxa.textContent = alg.label;
+      outTamanho.textContent = `${mb.toFixed(2)} MB`;
+      outFator.textContent = razao <= 1.05 ? "1:1 (Sem compressão)" : `${razao.toFixed(1)}:1`;
+    }
+
+    [selAlg, selDur].forEach((el) => el.addEventListener("input", atualizar));
+    atualizar();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     iniciarControlesCapitulo();
     iniciarSlotsMidia();
     iniciarLabFourier();
     iniciarLabPcmNyquist();
     iniciarCalcBitrate();
+    iniciarLabEqualizador();
+    iniciarPlayerMidi();
+    iniciarLabCodecs();
   });
 })(window);
