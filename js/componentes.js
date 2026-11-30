@@ -242,6 +242,14 @@
         </nav>
 
         <div class="sidebar-footer">
+          <button type="button" class="sidebar-inspire-btn" id="btn-sidebar-imagem" data-abrir-imagem-sidebar>
+            <span class="sidebar-inspire-btn-main">
+              ${icone("image", 16)}
+              <span>Mensagem do dia</span>
+            </span>
+            ${icone("chevronRight", 14)}
+          </button>
+
           <div class="sidebar-progress-box">
             <div class="sidebar-progress-top">
               <span>Progresso do Curso</span>
@@ -340,6 +348,23 @@
     }
   }
 
+  function abrirModalImagemPortal() {
+    abrirModal({
+      titulo: "Mensagem do dia",
+      tamanho: "lg",
+      somenteFechar: true,
+      conteudoHtml: `
+        <div class="modal-image-wrap">
+          <img
+            class="modal-image"
+            src="assets/img/mensagem-ouvir-mundo.png"
+            alt="Aprenda a ouvir o mundo e ele passa a falar com você."
+          />
+        </div>
+      `
+    });
+  }
+
   global.ConectaUI = {
     escaparHtml,
     renderizarSidebar,
@@ -348,6 +373,7 @@
     mostrarToast,
     abrirModal,
     abrirModalVideoIntrodutorio,
+    abrirModalImagemPortal,
     fecharModal
   };
 })(window);

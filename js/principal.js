@@ -86,6 +86,13 @@
       });
     }
 
+    const btnSidebarImg = document.getElementById("btn-sidebar-imagem");
+    if (btnSidebarImg) {
+      btnSidebarImg.addEventListener("click", () => {
+        fecharMenu();
+        global.ConectaUI.abrirModalImagemPortal();
+      });
+    }
   }
 
   function vincularVideoIntrodutorio() {

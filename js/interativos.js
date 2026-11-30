@@ -874,125 +874,16 @@
   }
 
   /* --------------------------------------------------------------------------
-     Capítulo 4 — Player MIDI em JavaScript (SMF Parser + Web Audio API)
+     Capítulo 4 — Player MIDI em JavaScript (usa ConectaMidi)
      -------------------------------------------------------------------------- */
   const TEMA_MULTIMIDIA_MIDI_B64 =
     "TVRoZAAAAAYAAAABAeBNVHJrAAABOQD/UQMHoSAAwAAAkDxcAJAwRIFwgDwAAIAwAACQQFyBcIBAAACQQ1yBcIBDAACQSFyBcIBIAACQR1wAkDtEgXCARwAAgDsAAJBDXIFwgEMAAJBAXIFwgEAAAJBDXIFwgEMAAJBBXACQNUSBcIBBAACANQAAkEVcgXCARQAAkEhcgXCASAAAkE1cgXCATQAAkExcAJBARIFwgEwAAIBAAACQSFyBcIBIAACQQ1yDYIBDAACQPlyBcIA+AACQQVwAkDVEgXCAQQAAgDUAAJBFXIFwgEUAAJBKXIFwgEoAAJBIXIFwgEgAAJBHXACQO0SBcIBHAACAOwAAkENcgXCAQwAAkEBcgXCAQAAAkDxcgXCAPAAAkEBcAJA0RIFwgEAAAIA0AACQQ1yBcIBDAACQSFyDYIBIAAD/LwA=";
 
-  function decodificarBase64Bytes(b64) {
-    const bin = atob(b64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return bytes;
-  }
-
-  function parsearArquivoMidi(bytes) {
-    let pos = 0;
-    const readStr = (n) => {
-      let s = "";
-      for (let i = 0; i < n && pos < bytes.length; i++) s += String.fromCharCode(bytes[pos++]);
-      return s;
-    };
-    const readU32 = () =>
-      ((bytes[pos++] << 24) | (bytes[pos++] << 16) | (bytes[pos++] << 8) | bytes[pos++]) >>> 0;
-    const readU16 = () => (bytes[pos++] << 8) | bytes[pos++];
-    const readVLQ = () => {
-      let val = 0;
-      while (pos < bytes.length) {
-        const b = bytes[pos++];
-        val = (val << 7) | (b & 0x7f);
-        if ((b & 0x80) === 0) break;
-      }
-      return val;
-    };
-
-    if (readStr(4) !== "MThd") throw new Error("Cabeçalho MThd inválido.");
-    const hdrLen = readU32();
-    const formato = readU16();
-    const numTrilhas = readU16();
-    const divisao = readU16();
-    if (hdrLen > 6) pos += hdrLen - 6;
-
-    const tpq = divisao & 0x8000 ? 480 : divisao;
-    let usPorSeminima = 500000;
-    const notas = [];
-
-    for (let tr = 0; tr < numTrilhas; tr++) {
-      if (readStr(4) !== "MTrk") break;
-      const trLen = readU32();
-      const trFim = pos + trLen;
-      let tick = 0;
-      let runningStatus = 0;
-      const ativas = new Map();
-
-      while (pos < trFim) {
-        tick += readVLQ();
-        let status = bytes[pos];
-        if (status < 0x80) {
-          status = runningStatus;
-        } else {
-          pos++;
-          if (status < 0xf0) runningStatus = status;
-        }
-
-        if (status === 0xff) {
-          const metaTipo = bytes[pos++];
-          const len = readVLQ();
-          if (metaTipo === 0x51 && len === 3) {
-            usPorSeminima = (bytes[pos] << 16) | (bytes[pos + 1] << 8) | bytes[pos + 2];
-          }
-          pos += len;
-        } else if (status === 0xf0 || status === 0xf7) {
-          const len = readVLQ();
-          pos += len;
-        } else {
-          const tipo = status & 0xf0;
-          const canal = status & 0x0f;
-          const d1 = bytes[pos++];
-          const d2 = tipo !== 0xc0 && tipo !== 0xd0 ? bytes[pos++] : 0;
-
-          if (tipo === 0x90 && d2 > 0) {
-            ativas.set(`${canal}-${d1}`, { tickInicio: tick, nota: d1, vel: d2, canal });
-          } else if (tipo === 0x80 || (tipo === 0x90 && d2 === 0)) {
-            const chave = `${canal}-${d1}`;
-            const inicio = ativas.get(chave);
-            if (inicio) {
-              notas.push({
-                ...inicio,
-                tickFim: Math.max(tick, inicio.tickInicio + 60)
-              });
-              ativas.delete(chave);
-            }
-          }
-        }
-      }
-      pos = trFim;
-    }
-
-    const segPorTick = usPorSeminima / 1000000 / tpq;
-    const eventos = notas
-      .map((n) => ({
-        nota: n.nota,
-        vel: n.vel,
-        canal: n.canal,
-        inicioSeg: n.tickInicio * segPorTick,
-        durSeg: (n.tickFim - n.tickInicio) * segPorTick
-      }))
-      .sort((a, b) => a.inicioSeg - b.inicioSeg);
-
-    const duracaoTotal = eventos.reduce((m, e) => Math.max(m, e.inicioSeg + e.durSeg), 0);
-    return { formato, numTrilhas, tamanhoBytes: bytes.length, eventos, duracaoTotal };
-  }
-
-  function nomeNotaMidi(n) {
-    const nomes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-    return `${nomes[n % 12]}${Math.floor(n / 12) - 1}`;
-  }
-
   function iniciarPlayerMidi() {
     const slot = document.querySelector("[data-midia-slot='midi']");
-    if (!slot) return;
+    if (!slot || !global.ConectaMidi) return;
 
+    const { decodificarBase64Bytes, parsearArquivoMidi, nomeNotaMidi, reproduzirMidi } = global.ConectaMidi;
     const btnPlay = slot.querySelector("#btn-midi-play");
     const btnStop = slot.querySelector("#btn-midi-stop");
     const fileInput = slot.querySelector(".file-replace-input");
@@ -1006,9 +897,8 @@
     let midiAtual = parsearArquivoMidi(decodificarBase64Bytes(TEMA_MULTIMIDIA_MIDI_B64));
     let audioCtx = null;
     let tocando = false;
-    let timers = [];
+    let execucaoAtiva = null;
     let rafId = null;
-    let inicioAudioTime = 0;
 
     function atualizarResumoMidi() {
       if (infoTamanho) infoTamanho.textContent = `${midiAtual.tamanhoBytes} bytes`;
@@ -1027,8 +917,10 @@
 
     function pararMidi() {
       tocando = false;
-      timers.forEach((id) => clearTimeout(id));
-      timers = [];
+      if (execucaoAtiva) {
+        execucaoAtiva.parar();
+        execucaoAtiva = null;
+      }
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
       if (progBar) progBar.style.width = "0%";
@@ -1038,25 +930,6 @@
       }
     }
 
-    function tocarNotaSintetizada(ev, quando) {
-      if (!audioCtx) return;
-      const freq = 440 * Math.pow(2, (ev.nota - 69) / 12);
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = ev.nota < 55 ? "triangle" : "sine";
-      osc.frequency.setValueAtTime(freq, quando);
-
-      const amp = (ev.vel / 127) * 0.14;
-      gain.gain.setValueAtTime(0.0001, quando);
-      gain.gain.linearRampToValueAtTime(amp, quando + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0005, quando + ev.durSeg + 0.05);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(quando);
-      osc.stop(quando + ev.durSeg + 0.08);
-    }
-
     if (btnPlay) {
       btnPlay.addEventListener("click", () => {
         if (tocando) {
@@ -1064,34 +937,29 @@
           return;
         }
         try {
-          const AudioContext = global.AudioContext || global.webkitAudioContext;
-          if (!audioCtx) audioCtx = new AudioContext();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-
           tocando = true;
           const { icone } = global.ConectaIcones;
           btnPlay.innerHTML = `${icone("pause", 15)} <span>Pausar</span>`;
 
-          inicioAudioTime = audioCtx.currentTime + 0.05;
-          midiAtual.eventos.forEach((ev) => {
-            tocarNotaSintetizada(ev, inicioAudioTime + ev.inicioSeg);
+          execucaoAtiva = reproduzirMidi(midiAtual, {
+            audioCtx,
+            onFim: pararMidi
           });
+          audioCtx = execucaoAtiva.audioCtx;
 
           const btnMarcar = slot.querySelector("[data-midia-confirmar]");
           if (btnMarcar && !btnMarcar.disabled) btnMarcar.click();
 
-          const fimMs = (midiAtual.duracaoTotal + 0.25) * 1000;
-          timers.push(setTimeout(pararMidi, fimMs));
-
           function animarProgresso() {
-            if (!tocando || !audioCtx) return;
-            const decorrido = Math.max(0, audioCtx.currentTime - inicioAudioTime);
+            if (!tocando || !audioCtx || !execucaoAtiva) return;
+            const decorrido = Math.max(0, audioCtx.currentTime - execucaoAtiva.inicioAudioTime);
             const pct = Math.min(100, (decorrido / Math.max(midiAtual.duracaoTotal, 0.1)) * 100);
             if (progBar) progBar.style.width = `${pct}%`;
             if (pct < 100) rafId = requestAnimationFrame(animarProgresso);
           }
           rafId = requestAnimationFrame(animarProgresso);
         } catch (err) {
+          tocando = false;
           global.ConectaUI.mostrarToast("Áudio indisponível", "Web Audio API bloqueada pelo navegador.", "info");
         }
       });

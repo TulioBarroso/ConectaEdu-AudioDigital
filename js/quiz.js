@@ -4,6 +4,12 @@
 
 (function (global) {
   const LETRAS = ["A", "B", "C", "D"];
+  // Bytes exatos de assets/midi/MUSICA DE ERRO.mid (142 bytes, E5+F5 em Piano)
+  const MUSICA_ERRO_MIDI_B64 =
+    "TVRoZAAAAAYAAQACAeBNVHJrAAAAWAD/AwVQaWFubwD/WAQEAhgIAP9ZAgAAAP9RAwehIACweQAAZAAAZQAABgwAZH8AZX8AwAAAsAdkAApAAFsAAF0AAP8hAQAAkExQAE1Qg19MAABNAAH/LwBNVHJrAAAAGAD/AwVQaWFubwD/WQIAAAD/IQEAAf8vAA==";
+  // Bytes exatos de assets/midi/musica de acerto.mid (142 bytes, F6+A6 em Piano)
+  const MUSICA_ACERTO_MIDI_B64 =
+    "TVRoZAAAAAYAAQACAeBNVHJrAAAAWAD/AwVQaWFubwD/WAQEAhgIAP9ZAgAAAP9RAwehIACweQAAZAAAZQAABgwAZH8AZX8AwAAAsAdkAApAAFsAAF0AAP8hAQAAkFlQAF1Qhz9ZAABdAAH/LwBNVHJrAAAAGAD/AwVQaWFubwD/WQIAAAD/IQEAAf8vAA==";
 
   function embaralharFisherYates(lista) {
     const copia = lista.slice();
@@ -39,6 +45,55 @@
     let selecionadaIdx = null;
     let respondida = false;
     let registros = [];
+    let somFeedbackAtivo = true;
+    let quizAudioCtx = null;
+    let execucaoFeedback = null;
+    let midiErro = null;
+    let midiAcerto = null;
+
+    function carregarMidiB64(b64) {
+      if (!global.ConectaMidi) return null;
+      try {
+        return global.ConectaMidi.parsearArquivoMidi(global.ConectaMidi.decodificarBase64Bytes(b64));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    midiErro = carregarMidiB64(MUSICA_ERRO_MIDI_B64);
+    midiAcerto = carregarMidiB64(MUSICA_ACERTO_MIDI_B64);
+
+    function tocarFeedbackMidi(acertou) {
+      const midiAlvo = acertou ? midiAcerto : midiErro;
+      if (!somFeedbackAtivo || !midiAlvo || !global.ConectaMidi) return;
+      try {
+        if (execucaoFeedback) {
+          execucaoFeedback.parar();
+          execucaoFeedback = null;
+        }
+        execucaoFeedback = global.ConectaMidi.reproduzirMidi(midiAlvo, {
+          audioCtx: quizAudioCtx,
+          timbre: acertou ? "sine" : "triangle",
+          ganhoBase: acertou ? 0.16 : 0.22,
+          onFim: () => {
+            execucaoFeedback = null;
+          }
+        });
+        quizAudioCtx = execucaoFeedback.audioCtx;
+      } catch (e) {}
+    }
+
+    const btnSomErro = document.getElementById("btn-quiz-som-erro");
+    if (btnSomErro) {
+      btnSomErro.addEventListener("click", () => {
+        somFeedbackAtivo = !somFeedbackAtivo;
+        btnSomErro.setAttribute("aria-pressed", somFeedbackAtivo ? "true" : "false");
+        btnSomErro.innerHTML = `${icone(somFeedbackAtivo ? "volume2" : "x", 14)} <span>Efeitos sonoros (MIDI): ${
+          somFeedbackAtivo ? "Ligado" : "Desligado"
+        }</span>`;
+      });
+      btnSomErro.innerHTML = `${icone("volume2", 14)} <span>Efeitos sonoros (MIDI): Ligado</span>`;
+    }
 
     function novaTentativa() {
       questoesAtuais = sortearTentativa();
@@ -163,11 +218,13 @@
             if (selecionadaIdx === null) return;
             respondida = true;
             const cIdx = q.alternativas.findIndex((a) => a.correta);
+            const acertou = selecionadaIdx === cIdx;
+            tocarFeedbackMidi(acertou);
             registros.push({
               questao: q,
               escolhidaIdx: selecionadaIdx,
               corretaIdx: cIdx,
-              acertou: selecionadaIdx === cIdx
+              acertou
             });
             renderizarQuestao();
           } else if (indiceAtual < questoesAtuais.length - 1) {

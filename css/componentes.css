@@ -297,17 +297,23 @@
   max-width: 820px;
 }
 
-.modal-video-wrap {
+.modal-video-wrap,
+.modal-image-wrap {
   margin-top: 16px;
 }
 
-.modal-video {
+.modal-video,
+.modal-image {
   width: 100%;
   max-height: 70vh;
   display: block;
   border-radius: var(--radius-md);
   background: #0f172a;
   border: 1px solid var(--border);
+}
+
+.modal-image {
+  object-fit: contain;
 }
 
 .modal-header {
