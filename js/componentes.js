@@ -68,14 +68,46 @@
 
   function fecharModal() {
     const mb = document.getElementById("modal-backdrop");
+    const dialog = document.getElementById("modal-dialog");
+    if (dialog) {
+      dialog.querySelectorAll("video, audio").forEach((el) => {
+        try {
+          el.pause();
+          el.removeAttribute("src");
+          el.load();
+        } catch (e) {}
+      });
+      dialog.innerHTML = "";
+      dialog.classList.remove("modal-dialog-lg");
+    }
     if (mb) mb.classList.remove("is-open");
   }
 
-  function abrirModal({ titulo, descricao, conteudoHtml, textoConfirmar, classeConfirmar, aoConfirmar }) {
+  function abrirModal({
+    titulo,
+    descricao,
+    conteudoHtml,
+    textoConfirmar,
+    classeConfirmar,
+    aoConfirmar,
+    tamanho,
+    somenteFechar
+  }) {
     garantirContainers();
     const { icone } = global.ConectaIcones;
     const mb = document.getElementById("modal-backdrop");
     const dialog = document.getElementById("modal-dialog");
+
+    dialog.classList.toggle("modal-dialog-lg", tamanho === "lg");
+
+    const acoesHtml = somenteFechar
+      ? `<button type="button" class="btn btn-outline" id="modal-cancel">Fechar</button>`
+      : `
+        <button type="button" class="btn btn-outline" id="modal-cancel">Cancelar</button>
+        <button type="button" class="btn ${classeConfirmar || "btn-primary"}" id="modal-confirm">
+          ${textoConfirmar || "Confirmar"}
+        </button>
+      `;
 
     dialog.innerHTML = `
       <div class="modal-header">
@@ -89,35 +121,37 @@
       </div>
       ${conteudoHtml || ""}
       <div class="modal-actions">
-        <button type="button" class="btn btn-outline" id="modal-cancel">Cancelar</button>
-        <button type="button" class="btn ${classeConfirmar || "btn-primary"}" id="modal-confirm">
-          ${textoConfirmar || "Confirmar"}
-        </button>
+        ${acoesHtml}
       </div>
     `;
 
     mb.classList.add("is-open");
 
     const input = dialog.querySelector("input");
+    const btnConfirm = dialog.querySelector("#modal-confirm");
     if (input) {
       setTimeout(() => {
         input.focus();
         input.select();
       }, 40);
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          dialog.querySelector("#modal-confirm").click();
-        }
-      });
+      if (btnConfirm) {
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            btnConfirm.click();
+          }
+        });
+      }
     }
 
     dialog.querySelector("#modal-close-x").addEventListener("click", fecharModal);
     dialog.querySelector("#modal-cancel").addEventListener("click", fecharModal);
-    dialog.querySelector("#modal-confirm").addEventListener("click", () => {
-      const fechar = aoConfirmar ? aoConfirmar(dialog) : true;
-      if (fechar !== false) fecharModal();
-    });
+    if (btnConfirm) {
+      btnConfirm.addEventListener("click", () => {
+        const fechar = aoConfirmar ? aoConfirmar(dialog) : true;
+        if (fechar !== false) fecharModal();
+      });
+    }
   }
 
   function renderizarSidebar(paginaAtual) {
@@ -270,6 +304,42 @@
     });
   }
 
+  function abrirModalVideoIntrodutorio(aoExplorar) {
+    abrirModal({
+      titulo: "Vídeo Introdutório do Portal",
+      descricao: "Apresentação geral do ConectaEdu — Áudio Digital.",
+      tamanho: "lg",
+      somenteFechar: true,
+      conteudoHtml: `
+        <div class="modal-video-wrap">
+          <video
+            class="modal-video"
+            id="video-introdutorio-player"
+            controls
+            autoplay
+            playsinline
+            src="assets/video/VIDEO%20INTRODUTORIO%20DO%20PORTAL.mp4"
+          >
+            Seu navegador não suporta a reprodução de vídeo MP4.
+          </video>
+        </div>
+      `
+    });
+
+    const videoEl = document.getElementById("video-introdutorio-player");
+    if (videoEl) {
+      videoEl.addEventListener(
+        "play",
+        () => {
+          if (global.ConectaStorage.marcarMidiaExplorada("video") && typeof aoExplorar === "function") {
+            aoExplorar();
+          }
+        },
+        { once: true }
+      );
+    }
+  }
+
   global.ConectaUI = {
     escaparHtml,
     renderizarSidebar,
@@ -277,6 +347,7 @@
     aplicarSpotlightCards,
     mostrarToast,
     abrirModal,
+    abrirModalVideoIntrodutorio,
     fecharModal
   };
 })(window);

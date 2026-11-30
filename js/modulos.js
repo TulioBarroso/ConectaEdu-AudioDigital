@@ -374,4 +374,6 @@
     iniciarControles();
     atualizarPaginaModulos();
   });
+
+  global.atualizarPaginaModulos = atualizarPaginaModulos;
 })(window);

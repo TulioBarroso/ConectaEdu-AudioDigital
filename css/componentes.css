@@ -293,6 +293,23 @@
   animation: scaleUp 220ms var(--ease-out);
 }
 
+.modal-dialog.modal-dialog-lg {
+  max-width: 820px;
+}
+
+.modal-video-wrap {
+  margin-top: 16px;
+}
+
+.modal-video {
+  width: 100%;
+  max-height: 70vh;
+  display: block;
+  border-radius: var(--radius-md);
+  background: #0f172a;
+  border: 1px solid var(--border);
+}
+
 .modal-header {
   display: flex;
   align-items: flex-start;
