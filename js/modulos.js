@@ -3,16 +3,7 @@
    ========================================================================== */
 
 (function (global) {
-  let filtroModulo = "todos";
-  let termoBusca = "";
   const ementasAbertas = new Set();
-
-  function normalizarTexto(texto) {
-    return (texto || "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-  }
 
   function renderizarCabecalhoProgresso(resumo) {
     const { icone } = global.ConectaIcones;
@@ -77,48 +68,11 @@
   function renderizarCatalogoModulos(resumo) {
     const { icone } = global.ConectaIcones;
     const container = document.getElementById("modulos-catalogo-lista");
-    const contadorEl = document.getElementById("modulos-contador-resultado");
     if (!container) return;
 
     const concluidos = resumo.estado.capitulosConcluidos;
-    const buscaNorm = normalizarTexto(termoBusca.trim());
 
-    const filtrados = global.ConectaDados.capitulos.filter((cap) => {
-      const estaConcluido = concluidos.includes(cap.id);
-      if (filtroModulo === "concluidos" && !estaConcluido) return false;
-      if (filtroModulo === "pendentes" && estaConcluido) return false;
-
-      if (buscaNorm) {
-        const textoAlvo = normalizarTexto(
-          [
-            cap.numero,
-            cap.titulo,
-            cap.descricao,
-            ...(cap.topicos || []),
-            ...(cap.subtopicos || []),
-            ...(cap.midias || [])
-          ].join(" ")
-        );
-        if (!textoAlvo.includes(buscaNorm)) return false;
-      }
-
-      return true;
-    });
-
-    if (contadorEl) {
-      contadorEl.textContent = `Exibindo ${filtrados.length} de ${global.ConectaDados.capitulos.length} capítulos`;
-    }
-
-    if (filtrados.length === 0) {
-      container.innerHTML = `
-        <div class="empty-state">
-          Nenhum módulo corresponde aos filtros aplicados. Tente limpar a busca ou alternar o status.
-        </div>
-      `;
-      return;
-    }
-
-    container.innerHTML = filtrados
+    container.innerHTML = global.ConectaDados.capitulos
       .map((cap, idx) => {
         const concluido = concluidos.includes(cap.id);
         const pct = concluido ? 100 : 0;
@@ -182,15 +136,10 @@
                 <span>${concluido ? "Concluído" : "Marcar concluído"}</span>
               </button>
 
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span class="badge badge-neutral" title="Mídias integradas neste capítulo">
-                  ${cap.midias.join(" · ")}
-                </span>
-                <a href="${cap.arquivo}" class="btn btn-primary btn-sm">
-                  <span>Abrir aula</span>
-                  ${icone("arrowRight", 14)}
-                </a>
-              </div>
+              <a href="${cap.arquivo}" class="btn btn-primary btn-sm">
+                <span>Abrir aula</span>
+                ${icone("arrowRight", 14)}
+              </a>
             </div>
           </article>
         `;
@@ -242,31 +191,7 @@
     renderizarCatalogoModulos(resumo);
   }
 
-  function iniciarControles() {
-    const botoes = document.querySelectorAll("[data-filtro-catalogo]");
-    botoes.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        filtroModulo = btn.getAttribute("data-filtro-catalogo");
-        botoes.forEach((b) => {
-          const ativo = b === btn;
-          b.classList.toggle("is-active", ativo);
-          b.setAttribute("aria-pressed", ativo ? "true" : "false");
-        });
-        renderizarCatalogoModulos(global.ConectaStorage.calcularResumoProgresso());
-      });
-    });
-
-    const inputBusca = document.getElementById("busca-modulos");
-    if (inputBusca) {
-      inputBusca.addEventListener("input", (e) => {
-        termoBusca = e.target.value || "";
-        renderizarCatalogoModulos(global.ConectaStorage.calcularResumoProgresso());
-      });
-    }
-  }
-
   document.addEventListener("DOMContentLoaded", () => {
-    iniciarControles();
     atualizarPaginaModulos();
   });
 

@@ -51,8 +51,6 @@
     const kpiCapsSub = document.getElementById("kpi-capitulos-sub");
     const kpiProg = document.getElementById("kpi-progresso-valor");
     const kpiProgBar = document.getElementById("kpi-progresso-barra");
-    const kpiMidias = document.getElementById("kpi-midias-valor");
-    const kpiMidiasSub = document.getElementById("kpi-midias-sub");
 
     if (kpiNota) {
       if (resumo.ultimaNota === null) {
@@ -75,14 +73,6 @@
     if (kpiProg) {
       animarContador(kpiProg, resumo.percentualGeral, "%");
       if (kpiProgBar) kpiProgBar.style.width = `${resumo.percentualGeral}%`;
-    }
-
-    if (kpiMidias) {
-      kpiMidias.textContent = `${resumo.midiasVistasCount} / ${resumo.totalMidias}`;
-      kpiMidiasSub.textContent =
-        resumo.midiasVistasCount === resumo.totalMidias
-          ? "Todas as 6 mídias exploradas"
-          : "6 tipos obrigatórios no curso";
     }
   }
 
