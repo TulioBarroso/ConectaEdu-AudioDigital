@@ -22,8 +22,6 @@
         titulo: "Propriedades Físicas do Som",
         descricao:
           "Ondas de pressão atmosférica, transdutores (microfones e alto-falantes), ondas senoidais, Análise de Fourier e representação analógica.",
-        duracao: "15 min",
-        slidesRef: "Slides 3–7",
         topicos: ["Transdutores", "Onda Senoidal", "Fourier", "Sinal Analógico"],
         subtopicos: [
           "Propagação sonora como ondas de pressão atmosférica",
@@ -42,8 +40,6 @@
         titulo: "Representação Digital do Som",
         descricao:
           "Conversão ADC/DAC, modulação PCM, limitação em banda (300–3400 Hz), Critério de Nyquist, quantização, ruído e codificação binária.",
-        duracao: "25 min",
-        slidesRef: "Slides 8–26",
         topicos: ["PCM", "Critério de Nyquist", "Quantização", "Bitrate"],
         subtopicos: [
           "Amostras de som, arquivos e cadeia ADC → Sistema Digital → DAC",
@@ -62,8 +58,6 @@
         titulo: "Processamento Digital do Som",
         descricao:
           "Operações no domínio do tempo (corte, cópia, mixagem) e no domínio da frequência (filtragem, síntese musical e equalizador gráfico).",
-        duracao: "18 min",
-        slidesRef: "Slides 27–30",
         topicos: ["Domínio do Tempo", "Domínio da Frequência", "Equalizador Gráfico"],
         subtopicos: [
           "Domínio do tempo: operações sobre amostras separadas",
@@ -82,8 +76,6 @@
         titulo: "Compressão e Formatos de Áudio",
         descricao:
           "Codecs, princípios de compressão (redundâncias), codificações PCM/ADPCM/MP3, comparação MPEG e AC-3, e formatos de armazenamento.",
-        duracao: "20 min",
-        slidesRef: "Slides 31–35",
         topicos: ["Codecs", "Redundâncias", "MPEG & AC-3", "Formatos WAV/MP3"],
         subtopicos: [
           "Codecs de compactação de áudio em sistemas multimídia",

@@ -39,8 +39,7 @@
       <main class="page-container">
         <header class="card chapter-header animate-in">
           <div class="chapter-meta-row">
-            <span class="chapter-kicker">CAPÍTULO 04 · SLIDES 31–35</span>
-            <span class="badge badge-neutral">Duração estimada: 20 min</span>
+            <span class="chapter-kicker">CAPÍTULO 04</span>
           </div>
           <h1 class="chapter-title">Compressão e Formatos de Áudio</h1>
           <p class="chapter-lead">
@@ -51,22 +50,21 @@
 
         <div class="chapter-layout">
           <div class="chapter-main">
-            <!-- Seção 4.1: Codecs e Princípios de Compressão (Slides 31–32) -->
+            <!-- Seção 4.1: Codecs e Princípios de Compressão -->
             <section class="card lesson-section" id="sec-compressao">
               <div class="lesson-section-head">
                 <h2 class="lesson-section-title">4.1 Codecs e Princípios de Compressão de Áudio</h2>
-                <span class="slide-ref">Slides 31–32</span>
               </div>
 
               <div class="lesson-prose">
                 <p>
                   Nos sistemas operacionais e aplicações multimídia, os <strong>codecs de áudio</strong>
                   (codificadores/decodificadores) aplicam técnicas de compactação para reduzir a taxa de bits sem degradar
-                  inaceitavelmente a qualidade percebida — como os codecs clássicos de telefonia e multimídia mostrados no Slide 31
+                  inaceitavelmente a qualidade percebida — como os codecs clássicos de telefonia e multimídia
                   (Microsoft PCM, ADPCM, CCITT G.711, GSM 6.10, G.723.1, TrueSpeech).
                 </p>
                 <p>
-                  Segundo o Slide 32, a compressão de áudio baseia-se em quatro princípios fundamentais:
+                  A compressão de áudio baseia-se em quatro princípios fundamentais:
                 </p>
               </div>
 
@@ -75,8 +73,8 @@
                   <h3>Redundância Estatística</h3>
                   <p>
                     Explora a distribuição estatística dos valores de amostra no sinal.
-                    <em>Nota técnica:</em> embora o texto do Slide 32 mencione "mais bits para valores mais comuns", na teoria da informação
-                    (codificação de entropia) atribuem-se <strong>menos bits</strong> aos valores mais frequentes para reduzir o tamanho total.
+                    <em>Nota técnica:</em> na teoria da informação (codificação de entropia), atribuem-se
+                    <strong>menos bits</strong> aos valores mais frequentes para reduzir o tamanho total.
                   </p>
                 </div>
 
@@ -106,11 +104,10 @@
               </div>
             </section>
 
-            <!-- Seção 4.2: Codificações e Comparação de Algoritmos (Slides 33–34) -->
+            <!-- Seção 4.2: Codificações e Comparação de Algoritmos -->
             <section class="card lesson-section" id="sec-algoritmos">
               <div class="lesson-section-head">
                 <h2 class="lesson-section-title">4.2 Formas de Codificação e Comparação de Algoritmos</h2>
-                <span class="slide-ref">Slides 33–34</span>
               </div>
 
               <ul class="lesson-list">
@@ -123,7 +120,7 @@
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>Algoritmo (Slide 34)</th>
+                      <th>Algoritmo</th>
                       <th>Débito (Kb/seg)</th>
                       <th>Qualidade</th>
                       <th>Aplicação</th>
@@ -149,7 +146,7 @@
                       <td><strong>MPEG Camada 3</strong></td>
                       <td class="mono">32–320</td>
                       <td>Boa a 96 Kbps/canal</td>
-                      <td>Música digital / streaming <em>(em branco no slide)</em></td>
+                      <td>Música digital / streaming</td>
                       <td class="mono">1993</td>
                     </tr>
                     <tr>
@@ -167,10 +164,8 @@
               <div class="media-slot" data-midia-slot="audio">
                 <div class="media-slot-bar">
                   <div class="media-slot-info">
-                    <span>Mídia 03 · Áudio Digitalizado (PCM Não Comprimido vs. Codificação Reduzida)</span>
-                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                    <span>PCM Não Comprimido vs. Codificação Reduzida</span>
                   </div>
-                  <code class="media-slot-path">assets/audio/</code>
                 </div>
                 <div class="media-slot-body">
                   <div class="audio-compare-grid">
@@ -187,18 +182,6 @@
                     </div>
                   </div>
                 </div>
-                <div class="media-slot-foot">
-                  <span>Arquivos em <code>assets/audio/</code>: <strong data-midia-arquivo-atual>audio-44khz-cd.wav / audio-adpcm-4bit.wav</strong></span>
-                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                    <label class="file-replace-label">
-                      <span>Carregar áudio local (.wav/.mp3/.ogg)</span>
-                      <input type="file" accept="audio/*" class="file-replace-input" />
-                    </label>
-                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
-                      Registrar audição
-                    </button>
-                  </div>
-                </div>
               </div>
 
               <!-- Comparador de Codecs -->
@@ -207,7 +190,7 @@
                   <div>
                     <h3 class="lab-title">Comparador de Taxa e Tamanho por Algoritmo</h3>
                     <p class="lab-subtitle">
-                      Compare o tamanho aproximado de uma faixa estéreo (ou 5.1 no AC-3) usando os débitos dos Slides 25 e 34.
+                      Compare o tamanho aproximado de uma faixa estéreo (ou 5.1 no AC-3) entre diferentes débitos de compressão.
                     </p>
                   </div>
                 </div>
@@ -217,11 +200,11 @@
                     <span class="slider-label-row"><span>Algoritmo / Codec</span></span>
                     <select id="codec-algoritmo" class="modal-input" style="margin-top:0; padding:8px 10px;">
                       <option value="pcm_cd">PCM Não Comprimido (CD 16-bit Estéreo)</option>
-                      <option value="mpeg1">MPEG Camada 1 (192 kbps/canal · Slide 34)</option>
-                      <option value="mpeg2">MPEG Camada 2 (256 kbps/canal · Slide 34)</option>
-                      <option value="mpeg3_96" selected>MPEG Camada 3 / MP3 (96 kbps/canal · Slide 34)</option>
-                      <option value="mpeg3_50">MP3 Otimizado (50 kbps/canal · Slide 25)</option>
-                      <option value="ac3">AC-3 Dolby (384 kbps / 5.1 canais · Slide 34)</option>
+                      <option value="mpeg1">MPEG Camada 1 (192 kbps/canal)</option>
+                      <option value="mpeg2">MPEG Camada 2 (256 kbps/canal)</option>
+                      <option value="mpeg3_96" selected>MPEG Camada 3 / MP3 (96 kbps/canal)</option>
+                      <option value="mpeg3_50">MP3 Otimizado (50 kbps/canal)</option>
+                      <option value="ac3">AC-3 Dolby (384 kbps / 5.1 canais)</option>
                     </select>
                   </label>
 
@@ -253,17 +236,16 @@
               </div>
             </section>
 
-            <!-- Seção 4.3: Formatos de Armazenamento e Música MIDI (Slide 35) -->
+            <!-- Seção 4.3: Formatos de Armazenamento e Música MIDI -->
             <section class="card lesson-section" id="sec-formatos">
               <div class="lesson-section-head">
                 <h2 class="lesson-section-title">4.3 Formatos de Armazenamento e Música MIDI</h2>
-                <span class="slide-ref">Slide 35</span>
               </div>
 
               <div class="lesson-prose">
                 <p>
                   Os formatos de arquivos de áudio para armazenamento encapsulam áudio PCM sem compactação ou fluxos comprimidos
-                  por diferentes algoritmos e plataformas (Slide 35):
+                  por diferentes algoritmos e plataformas:
                 </p>
               </div>
 
@@ -272,7 +254,7 @@
                   <thead>
                     <tr>
                       <th>Extensão / Tipo</th>
-                      <th>Comentários (Slide 35)</th>
+                      <th>Comentários</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -293,10 +275,8 @@
               <div class="media-slot" data-midia-slot="midi">
                 <div class="media-slot-bar">
                   <div class="media-slot-info">
-                    <span>Mídia 06 · Música MIDI (Síntese por Eventos vs. Áudio Amostrado)</span>
-                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                    <span>Síntese por Eventos vs. Áudio Amostrado</span>
                   </div>
-                  <code class="media-slot-path">assets/midi/tema-multimidia.mid</code>
                 </div>
                 <div class="media-slot-body">
                   <div class="lesson-prose" style="margin-bottom:12px;">
@@ -329,19 +309,6 @@
                   </div>
 
                   <div class="midi-events-preview" id="midi-events-log" aria-label="Registro dos eventos MIDI do arquivo"></div>
-                </div>
-
-                <div class="media-slot-foot">
-                  <span>Arquivo atual: <strong data-midia-arquivo-atual>tema-multimidia.mid</strong></span>
-                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                    <label class="file-replace-label">
-                      <span>Carregar arquivo local (.mid/.midi)</span>
-                      <input type="file" accept=".mid,.midi,audio/midi" class="file-replace-input" />
-                    </label>
-                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
-                      Registrar audição
-                    </button>
-                  </div>
                 </div>
               </div>
             </section>

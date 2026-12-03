@@ -39,8 +39,7 @@
       <main class="page-container">
         <header class="card chapter-header animate-in">
           <div class="chapter-meta-row">
-            <span class="chapter-kicker">CAPÍTULO 03 · SLIDES 27–30</span>
-            <span class="badge badge-neutral">Duração estimada: 18 min</span>
+            <span class="chapter-kicker">CAPÍTULO 03</span>
           </div>
           <h1 class="chapter-title">Processamento Digital do Som</h1>
           <p class="chapter-lead">
@@ -51,17 +50,16 @@
 
         <div class="chapter-layout">
           <div class="chapter-main">
-            <!-- Seção 3.1: Domínio do Tempo vs. Domínio da Frequência (Slides 27–29) -->
+            <!-- Seção 3.1: Domínio do Tempo vs. Domínio da Frequência -->
             <section class="card lesson-section" id="sec-dominios">
               <div class="lesson-section-head">
                 <h2 class="lesson-section-title">3.1 Domínio do Tempo e Domínio da Frequência</h2>
-                <span class="slide-ref">Slides 27–29</span>
               </div>
 
               <div class="lesson-prose">
                 <p>
                   Uma vez que o som foi convertido em sequências numéricas, as operações de processamento digital
-                  dividem-se em dois domínios complementares conforme o escopo dos dados analisados (Slide 27):
+                  dividem-se em dois domínios complementares conforme o escopo dos dados analisados:
                 </p>
               </div>
 
@@ -69,7 +67,7 @@
                 <div class="compare-card">
                   <h3>Processamento no Domínio do Tempo</h3>
                   <p>
-                    Operações feitas diretamente sobre as <strong>amostras separadas</strong> (Slide 28):
+                    Operações feitas diretamente sobre as <strong>amostras separadas</strong>:
                   </p>
                   <ul class="lesson-list" style="margin-top:8px;">
                     <li>armazenar e recuperar arquivos de som;</li>
@@ -81,7 +79,7 @@
                 <div class="compare-card">
                   <h3>Processamento no Domínio da Frequência</h3>
                   <p>
-                    Operações que requerem a <strong>análise de sequências de amostras</strong> de som (Slide 29):
+                    Operações que requerem a <strong>análise de sequências de amostras</strong> de som:
                   </p>
                   <ul class="lesson-list" style="margin-top:8px;">
                     <li>filtragem digital e recuperação de gravações;</li>
@@ -96,10 +94,8 @@
               <div class="media-slot" data-midia-slot="video">
                 <div class="media-slot-bar">
                   <div class="media-slot-info">
-                    <span>Mídia 05 · Vídeo (Edição no Tempo e Filtragem na Frequência)</span>
-                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                    <span>Edição no Tempo e Filtragem na Frequência</span>
                   </div>
-                  <code class="media-slot-path">assets/video/processamento-tempo-frequencia.webm</code>
                 </div>
                 <div class="media-slot-body">
                   <video
@@ -118,32 +114,19 @@
                     </span>
                   </p>
                 </div>
-                <div class="media-slot-foot">
-                  <span>Arquivo atual: <strong data-midia-arquivo-atual>processamento-tempo-frequencia.webm</strong></span>
-                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                    <label class="file-replace-label">
-                      <span>Carregar vídeo local (.mp4/.webm)</span>
-                      <input type="file" accept="video/mp4,video/webm" class="file-replace-input" />
-                    </label>
-                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
-                      Registrar visualização
-                    </button>
-                  </div>
-                </div>
               </div>
             </section>
 
-            <!-- Seção 3.2: Equalizador Gráfico (Slide 30) -->
+            <!-- Seção 3.2: Equalizador Gráfico -->
             <section class="card lesson-section" id="sec-equalizador">
               <div class="lesson-section-head">
                 <h2 class="lesson-section-title">3.2 Equalizador Gráfico</h2>
-                <span class="slide-ref">Slide 30</span>
               </div>
 
               <div class="lesson-prose">
                 <p>
                   Um exemplo clássico de aplicação no domínio da frequência é o <strong>equalizador gráfico</strong>.
-                  Nele, o espectro audível é dividido em bandas com frequências centrais fixas — no exemplo do Slide 30:
+                  Nele, o espectro audível é dividido em bandas com frequências centrais fixas — por exemplo:
                   <strong>31, 62, 125, 250, 500, 1k, 2k, 4k, 8k e 16k Hz</strong> — permitindo atenuar ou realçar
                   cada faixa de forma independente em decibéis (dB), além de oferecer opção de <em>Bypass</em> (comparação sem filtro) e <em>Preview</em>.
                 </p>
@@ -153,10 +136,8 @@
               <div class="media-slot" data-midia-slot="matricial">
                 <div class="media-slot-bar">
                   <div class="media-slot-info">
-                    <span>Mídia 01 · Imagem Matricial (Referência de Equalizador Gráfico)</span>
-                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                    <span>Referência de Equalizador Gráfico</span>
                   </div>
-                  <code class="media-slot-path">assets/img/equalizador-grafico.png</code>
                 </div>
                 <div class="media-slot-body">
                   <figure class="media-figure">
@@ -166,22 +147,10 @@
                       data-midia-alvo="img"
                     />
                     <figcaption>
-                      Referência matricial (PNG) reproduzindo a curva do Slide 30: realce nos médios (500 Hz em +10,1 dB e 1 kHz em +9,3 dB)
+                      Referência matricial (PNG) ilustrando uma curva de equalização com realce nos médios (500 Hz em +10,1 dB e 1 kHz em +9,3 dB)
                       e atenuação intensa nos extremos (31 Hz em &minus;30,9 dB e 8 kHz em &minus;37,1 dB).
                     </figcaption>
                   </figure>
-                </div>
-                <div class="media-slot-foot">
-                  <span>Arquivo atual: <strong data-midia-arquivo-atual>equalizador-grafico.png</strong></span>
-                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                    <label class="file-replace-label">
-                      <span>Carregar imagem local (.png/.jpg)</span>
-                      <input type="file" accept="image/png,image/jpeg,image/webp" class="file-replace-input" />
-                    </label>
-                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
-                      Registrar visualização
-                    </button>
-                  </div>
                 </div>
               </div>
 
@@ -191,7 +160,7 @@
                   <div>
                     <h3 class="lab-title">Equalizador Gráfico Interativo (10 Bandas)</h3>
                     <p class="lab-subtitle">
-                      Ajuste o ganho (dB) nas 10 frequências centrais do Slide 30 e teste em tempo real com a Web Audio API.
+                      Ajuste o ganho (dB) nas 10 frequências centrais de áudio e teste em tempo real com a Web Audio API.
                     </p>
                   </div>
 
@@ -200,7 +169,7 @@
                       <input type="checkbox" id="eq-bypass" />
                       <span>Bypass</span>
                     </label>
-                    <button type="button" class="btn btn-outline btn-sm" id="btn-eq-slide30">Preset Slide 30</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-eq-slide30">Preset Clássico</button>
                     <button type="button" class="btn btn-outline btn-sm" id="btn-eq-reset">Reset Bands</button>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-eq-preview">
                       <span>Preview</span>

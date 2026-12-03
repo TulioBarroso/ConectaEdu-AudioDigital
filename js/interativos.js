@@ -101,77 +101,49 @@
   }
 
   /* --------------------------------------------------------------------------
-     Slots das 6 Mídias Obrigatórias (com rastreamento e troca local opcional)
+     Slots das 6 Mídias Obrigatórias (rastreamento silencioso no progresso)
      -------------------------------------------------------------------------- */
   function iniciarSlotsMidia() {
     const slots = document.querySelectorAll("[data-midia-slot]");
     if (slots.length === 0) return;
 
-    function atualizarStatusSlot(slot, midiaId) {
-      const badge = slot.querySelector("[data-midia-badge]");
-      const btnMarcar = slot.querySelector("[data-midia-confirmar]");
-      const estado = global.ConectaStorage.carregarEstado();
-      const vista = (estado.midiasExploradas || []).includes(midiaId);
-
-      if (badge) {
-        badge.className = `badge ${vista ? "badge-success" : "badge-neutral"}`;
-        badge.textContent = vista ? "Explorada" : "Não explorada";
-      }
-      if (btnMarcar) {
-        btnMarcar.textContent = vista ? "Registrada no progresso" : "Registrar visualização";
-        btnMarcar.disabled = vista;
-      }
-    }
-
-    function registrarMidia(slot, midiaId) {
-      const nova = global.ConectaStorage.marcarMidiaExplorada(midiaId);
-      atualizarStatusSlot(slot, midiaId);
-      if (nova) {
+    function registrarMidia(midiaId) {
+      if (global.ConectaStorage.marcarMidiaExplorada(midiaId)) {
         global.ConectaPrincipal.montarShell();
-        const midia = global.ConectaDados.midiasObrigatorias.find((m) => m.id === midiaId);
-        if (midia) {
-          global.ConectaUI.mostrarToast("Mídia registrada", `${midia.nome} adicionada ao progresso.`, midia.icone);
-        }
       }
     }
+
+    const observer =
+      typeof IntersectionObserver === "function"
+        ? new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  const id = entry.target.getAttribute("data-midia-slot");
+                  if (id === "matricial" || id === "vetorial" || id === "animacao") {
+                    registrarMidia(id);
+                    observer.unobserve(entry.target);
+                  }
+                }
+              });
+            },
+            { threshold: 0.35 }
+          )
+        : null;
 
     slots.forEach((slot) => {
       const midiaId = slot.getAttribute("data-midia-slot");
-      atualizarStatusSlot(slot, midiaId);
-
-      const btnMarcar = slot.querySelector("[data-midia-confirmar]");
-      if (btnMarcar) {
-        btnMarcar.addEventListener("click", () => registrarMidia(slot, midiaId));
-      }
 
       slot.querySelectorAll("audio, video").forEach((el) => {
-        el.addEventListener("play", () => registrarMidia(slot, midiaId));
+        el.addEventListener("play", () => registrarMidia(midiaId));
       });
 
-      const fileInput = slot.querySelector(".file-replace-input");
-      if (fileInput) {
-        fileInput.addEventListener("change", (e) => {
-          const arquivo = e.target.files && e.target.files[0];
-          if (!arquivo) return;
-          const url = URL.createObjectURL(arquivo);
-          const alvoImg = slot.querySelector("[data-midia-alvo='img']");
-          const alvoAudio = slot.querySelector("[data-midia-alvo='audio']");
-          const alvoVideo = slot.querySelector("[data-midia-alvo='video']");
-          if (alvoImg) {
-            alvoImg.src = url;
-          }
-          if (alvoAudio) {
-            alvoAudio.src = url;
-            alvoAudio.load();
-          }
-          if (alvoVideo) {
-            alvoVideo.src = url;
-            alvoVideo.load();
-          }
-          const nomeEl = slot.querySelector("[data-midia-arquivo-atual]");
-          if (nomeEl) nomeEl.textContent = arquivo.name;
-          registrarMidia(slot, midiaId);
-        });
+      if (midiaId === "matricial" || midiaId === "vetorial" || midiaId === "animacao") {
+        if (observer) {
+          observer.observe(slot);
+        } else {
+          registrarMidia(midiaId);
+        }
       }
     });
   }
@@ -886,13 +858,11 @@
     const { decodificarBase64Bytes, parsearArquivoMidi, nomeNotaMidi, reproduzirMidi } = global.ConectaMidi;
     const btnPlay = slot.querySelector("#btn-midi-play");
     const btnStop = slot.querySelector("#btn-midi-stop");
-    const fileInput = slot.querySelector(".file-replace-input");
     const infoTamanho = slot.querySelector("#midi-stat-tamanho");
     const infoEventos = slot.querySelector("#midi-stat-eventos");
     const infoDuracao = slot.querySelector("#midi-stat-duracao");
     const logEl = slot.querySelector("#midi-events-log");
     const progBar = slot.querySelector("#midi-progress-fill");
-    const nomeArquivoEl = slot.querySelector("[data-midia-arquivo-atual]");
 
     let midiAtual = parsearArquivoMidi(decodificarBase64Bytes(TEMA_MULTIMIDIA_MIDI_B64));
     let audioCtx = null;
@@ -947,8 +917,9 @@
           });
           audioCtx = execucaoAtiva.audioCtx;
 
-          const btnMarcar = slot.querySelector("[data-midia-confirmar]");
-          if (btnMarcar && !btnMarcar.disabled) btnMarcar.click();
+          if (global.ConectaStorage.marcarMidiaExplorada("midi")) {
+            global.ConectaPrincipal.montarShell();
+          }
 
           function animarProgresso() {
             if (!tocando || !audioCtx || !execucaoAtiva) return;
@@ -969,31 +940,11 @@
       btnStop.addEventListener("click", pararMidi);
     }
 
-    if (fileInput) {
-      fileInput.addEventListener("change", (e) => {
-        const arq = e.target.files && e.target.files[0];
-        if (!arq) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            pararMidi();
-            midiAtual = parsearArquivoMidi(new Uint8Array(reader.result));
-            if (nomeArquivoEl) nomeArquivoEl.textContent = arq.name;
-            atualizarResumoMidi();
-            global.ConectaUI.mostrarToast("MIDI carregado", `${arq.name} (${midiAtual.eventos.length} notas).`, "music");
-          } catch (err) {
-            global.ConectaUI.mostrarToast("Arquivo inválido", "Não foi possível ler este arquivo MIDI.", "info");
-          }
-        };
-        reader.readAsArrayBuffer(arq);
-      });
-    }
-
     atualizarResumoMidi();
   }
 
   /* --------------------------------------------------------------------------
-     Capítulo 4 — Comparador de Algoritmos e Taxas (Slides 33–35)
+     Capítulo 4 — Comparador de Algoritmos e Taxas
      -------------------------------------------------------------------------- */
   function iniciarLabCodecs() {
     const lab = document.querySelector("[data-lab='codecs']");
@@ -1005,14 +956,13 @@
     const outTamanho = lab.querySelector("#codec-out-tamanho");
     const outFator = lab.querySelector("#codec-out-fator");
 
-    // Taxas baseadas estritamente nos Slides 25, 33 e 34 (estéreo = 2 canais para MPEG)
     const algoritmos = {
       pcm_cd: { kbpsTotal: 1411.2, label: "1.411,2 kbps (estéreo)" },
-      mpeg1: { kbpsTotal: 384, label: "384 kbps (192 kbps/canal · Slide 34)" },
-      mpeg2: { kbpsTotal: 512, label: "512 kbps (256 kbps/canal · Slide 34)" },
-      mpeg3_96: { kbpsTotal: 192, label: "192 kbps (96 kbps/canal · Slide 34)" },
-      mpeg3_50: { kbpsTotal: 100, label: "100 kbps (50 kbps/canal · Slide 25)" },
-      ac3: { kbpsTotal: 384, label: "384 kbps (5.1 canais · Slide 34)" }
+      mpeg1: { kbpsTotal: 384, label: "384 kbps (192 kbps/canal)" },
+      mpeg2: { kbpsTotal: 512, label: "512 kbps (256 kbps/canal)" },
+      mpeg3_96: { kbpsTotal: 192, label: "192 kbps (96 kbps/canal)" },
+      mpeg3_50: { kbpsTotal: 100, label: "100 kbps (50 kbps/canal)" },
+      ac3: { kbpsTotal: 384, label: "384 kbps (5.1 canais)" }
     };
 
     function atualizar() {

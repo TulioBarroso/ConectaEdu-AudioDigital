@@ -142,7 +142,7 @@
           <article class="card card-interactive card-spotlight module-detail-card animate-in delay-${idx + 1}">
             <div>
               <div class="module-card-head">
-                <span class="module-num">MÓDULO ${cap.numero} · ${cap.slidesRef}</span>
+                <span class="module-num">MÓDULO ${cap.numero}</span>
                 ${badgeStatus}
               </div>
 
@@ -152,7 +152,7 @@
               <div class="module-topics">${topicosHtml}</div>
 
               <div class="module-progress-row">
-                <span>Progresso do módulo · ${cap.duracao}</span>
+                <span>Progresso do módulo</span>
                 <span>${pct}%</span>
               </div>
               <div class="progress progress-sm">
@@ -238,95 +238,10 @@
     global.ConectaUI.aplicarSpotlightCards();
   }
 
-  function renderizarMapaMidias(resumo) {
-    const { icone } = global.ConectaIcones;
-    const container = document.getElementById("modulos-mapa-midias");
-    if (!container) return;
-
-    const vistas = resumo.estado.midiasExploradas || [];
-
-    container.innerHTML = global.ConectaDados.midiasObrigatorias
-      .map((m) => {
-        const explorada = vistas.includes(m.id);
-        const capsTexto = (m.capitulos || [m.capitulo])
-          .map((n) => `0${n}`)
-          .join(" e ");
-        return `
-          <div class="media-map-item ${explorada ? "is-explored" : ""}">
-            <span class="media-map-icon">
-              ${icone(explorada ? "check" : m.icone, 16)}
-            </span>
-            <div>
-              <div class="media-map-title">${m.nome}</div>
-              <div class="media-map-meta">
-                Cap. ${capsTexto} · ${explorada ? "Explorada" : "Pendente"}
-              </div>
-              <code class="media-map-path">${m.pasta}</code>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
-  }
-
-  function renderizarPendencias(resumo) {
-    const { icone } = global.ConectaIcones;
-    const container = document.getElementById("modulos-lista-pendencias");
-    if (!container) return;
-
-    const concluidos = resumo.estado.capitulosConcluidos;
-    const pendentes = global.ConectaDados.capitulos.filter(
-      (cap) => !concluidos.includes(cap.id)
-    );
-
-    const itens = pendentes.map(
-      (cap) => `
-        <li class="pending-item">
-          <div>
-            <div class="pending-item-title">Capítulo ${cap.numero}: ${cap.titulo}</div>
-            <div class="pending-item-sub">${cap.duracao} · ${cap.midias.join(", ")}</div>
-          </div>
-          <a href="${cap.arquivo}" class="btn btn-outline btn-sm">
-            <span>Estudar</span>
-            ${icone("arrowRight", 14)}
-          </a>
-        </li>
-      `
-    );
-
-    if (resumo.tentativasCount === 0) {
-      itens.push(`
-        <li class="pending-item">
-          <div>
-            <div class="pending-item-title">Quiz Interativo de Áudio Digital</div>
-            <div class="pending-item-sub">5 questões sorteadas de um banco com 20 perguntas</div>
-          </div>
-          <a href="quiz.html" class="btn btn-outline btn-sm">
-            <span>Fazer Quiz</span>
-            ${icone("arrowRight", 14)}
-          </a>
-        </li>
-      `);
-    }
-
-    if (itens.length === 0) {
-      container.innerHTML = `
-        <div class="empty-state">
-          Parabéns! Você não possui conteúdos pendentes no curso.
-        </div>
-      `;
-      return;
-    }
-
-    container.innerHTML = `<ul class="pending-list">${itens.join("")}</ul>`;
-  }
-
   function atualizarPaginaModulos() {
     const resumo = global.ConectaStorage.calcularResumoProgresso();
     renderizarCabecalhoProgresso(resumo);
     renderizarCatalogoModulos(resumo);
-    renderizarMapaMidias(resumo);
-    renderizarPendencias(resumo);
   }
 
   function iniciarControles() {
@@ -348,24 +263,6 @@
       inputBusca.addEventListener("input", (e) => {
         termoBusca = e.target.value || "";
         renderizarCatalogoModulos(global.ConectaStorage.calcularResumoProgresso());
-      });
-    }
-
-    const btnReset = document.getElementById("btn-reiniciar-progresso");
-    if (btnReset) {
-      btnReset.addEventListener("click", () => {
-        global.ConectaUI.abrirModal({
-          titulo: "Reiniciar progresso do curso?",
-          descricao: "Isso apagará capítulos concluídos, mídias exploradas e tentativas do quiz salvas localmente.",
-          textoConfirmar: "Sim, reiniciar",
-          classeConfirmar: "btn-primary",
-          aoConfirmar: () => {
-            global.ConectaStorage.reiniciarProgresso();
-            global.ConectaPrincipal.montarShell();
-            atualizarPaginaModulos();
-            global.ConectaUI.mostrarToast("Progresso reiniciado", "Todos os indicadores foram zerados.", "rotateCcw");
-          }
-        });
       });
     }
   }

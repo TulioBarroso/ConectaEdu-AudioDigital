@@ -51,7 +51,7 @@
       dicaProximo.textContent =
         resumo.concluidosCount === resumo.totalCapitulos
           ? "Todos os 4 capítulos concluídos! Teste seus conhecimentos no Quiz Interativo."
-          : `Próximo passo sugerido: Capítulo ${prox.numero} — ${prox.titulo} (${prox.duracao})`;
+          : `Próximo passo sugerido: Capítulo ${prox.numero} — ${prox.titulo}`;
     }
   }
 

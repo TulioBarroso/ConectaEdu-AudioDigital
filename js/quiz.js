@@ -169,7 +169,7 @@
         <section class="card quiz-question-card animate-in">
           <div class="quiz-status-bar">
             <span class="quiz-counter">Questão ${indiceAtual + 1} de ${total}</span>
-            <span class="slide-ref">Cap. ${cap.numero} · ${escaparHtml(q.slideRef)}</span>
+            <span class="slide-ref">Cap. ${cap.numero}</span>
           </div>
 
           <div class="progress progress-sm" style="margin: 12px 0 18px;">
@@ -265,7 +265,7 @@
                   Questão ${idx + 1} · ${reg.acertou ? "Acertou" : "Errou"}
                 </span>
                 <a href="${cap.arquivo}" class="slide-ref" style="text-decoration:none;">
-                  Revisar Cap. ${cap.numero} (${escaparHtml(reg.questao.slideRef)})
+                  Revisar Cap. ${cap.numero}
                 </a>
               </div>
               <p class="quiz-review-q">${escaparHtml(reg.questao.enunciado)}</p>
