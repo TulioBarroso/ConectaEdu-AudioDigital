@@ -378,10 +378,29 @@ svg.lucide {
   position: relative;
   overflow: hidden;
   padding: 28px;
-  display: block;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 24px;
+  align-items: center;
   background:
     radial-gradient(650px circle at 95% 10%, var(--accent-soft), transparent 60%),
     var(--bg-surface);
+}
+
+.hero-video-panel {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-app);
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-video {
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  display: block;
+  object-fit: cover;
 }
 
 .hero-eyebrow {

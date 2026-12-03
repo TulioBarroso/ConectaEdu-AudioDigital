@@ -39,7 +39,7 @@
       <div id="topbar-slot"></div>
 
       <main class="page-container">
-        <!-- Hero de Boas-vindas + Visualizador Acústico -->
+        <!-- Hero de Boas-vindas + Animação em Vídeo -->
         <section class="card card-spotlight hero-card animate-in" aria-labelledby="hero-saudacao">
           <div>
             <div class="hero-eyebrow">
@@ -72,41 +72,19 @@
                 <span>Ir para o Quiz</span>
               </a>
             </div>
-
-            <p class="hero-next-hint" id="hero-proximo-texto">
-              Próximo passo sugerido: Capítulo 01 — Propriedades Físicas do Som (15 min)
-            </p>
           </div>
 
-          <div class="hero-wave-panel" aria-label="Prévia interativa de onda sonora">
-            <div class="wave-panel-header">
-              <span class="wave-panel-title">
-                <svg class="lucide" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
-                </svg>
-                <span>Osciloscópio Didático</span>
-              </span>
-              <span class="wave-freq-badge" id="wave-freq-label">f₁ + f₂ + f₃</span>
-            </div>
-
-            <canvas class="wave-canvas" id="hero-wave-canvas"></canvas>
-
-            <div class="wave-controls">
-              <button type="button" class="btn btn-outline btn-sm" id="btn-wave-modo">
-                Modo: Fourier (Complexa)
-              </button>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-wave-som">
-                <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                </svg>
-                <span>Ouvir tom</span>
-              </button>
-            </div>
-            <p class="wave-controls-note">
-              Passe o cursor sobre a onda para variar a frequência em tempo real.
-            </p>
+          <div class="hero-video-panel" aria-label="Animação introdutória de Áudio Digital">
+            <video
+              class="hero-video"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="auto"
+            >
+              <source src="assets/animacao/Animação.mp4" type="video/mp4" />
+            </video>
           </div>
         </section>
 
