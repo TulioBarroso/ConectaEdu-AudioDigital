@@ -401,6 +401,8 @@ svg.lucide {
   max-height: 260px;
   display: block;
   object-fit: cover;
+  transform: scale(1.03);
+  transform-origin: right center;
 }
 
 .hero-eyebrow {
