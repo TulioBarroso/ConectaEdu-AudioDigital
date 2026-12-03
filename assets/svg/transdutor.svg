@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-labelledby="titulo-transdutor desc-transdutor">
+  <title id="titulo-transdutor">Diagrama Esquemático de um Transdutor Eletroacústico</title>
+  <desc id="desc-transdutor">Esquema baseado no Slide 4: tensão de áudio entra na bobina ao redor de um ímã permanente (N/S), movendo o cone do alto-falante para gerar ondas sonoras.</desc>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+    </marker>
+    <marker id="seta-azul" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect width="760" height="320" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Ímã permanente -->
+  <text x="115" y="135" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">ÍMÃ PERMANENTE</text>
+  <rect x="195" y="116" width="84" height="34" fill="#dbeafe" stroke="#1e293b" stroke-width="2"/>
+  <rect x="279" y="116" width="56" height="34" fill="#fee2e2" stroke="#1e293b" stroke-width="2"/>
+  <text x="210" y="138" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1e3a8a">N</text>
+  <text x="292" y="138" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#991b1b">S</text>
+
+  <!-- Bobina -->
+  <text x="342" y="72" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">BOBINA</text>
+  <line x1="342" y1="80" x2="342" y2="104" stroke="#0f172a" stroke-width="1.5" marker-end="url(#seta)"/>
+  <rect x="294" y="108" width="112" height="50" rx="4" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <path d="M306 108 v50 M324 108 v50 M342 108 v50 M360 108 v50 M378 108 v50 M396 108 v50" stroke="#2563eb" stroke-width="2.2"/>
+  <circle cx="315" cy="105" r="4" fill="#f8fafc" stroke="#2563eb" stroke-width="1.8"/>
+  <circle cx="333" cy="105" r="4" fill="#f8fafc" stroke="#2563eb" stroke-width="1.8"/>
+  <circle cx="351" cy="105" r="4" fill="#f8fafc" stroke="#2563eb" stroke-width="1.8"/>
+  <circle cx="369" cy="105" r="4" fill="#f8fafc" stroke="#2563eb" stroke-width="1.8"/>
+  <circle cx="387" cy="105" r="4" fill="#f8fafc" stroke="#2563eb" stroke-width="1.8"/>
+
+  <!-- Fios de Tensão de áudio -->
+  <polyline points="306,158 306,192 92,192" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <polyline points="396,158 396,256 92,256" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="88" cy="192" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="88" cy="256" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <text x="195" y="230" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">TENSÃO DE ÁUDIO</text>
+
+  <!-- Haste e Cone do alto-falante -->
+  <line x1="406" y1="133" x2="458" y2="133" stroke="#0f172a" stroke-width="2.5"/>
+  <polygon points="458,133 522,82 522,184" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="530" y="255" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">CONE DO ALTO-FALANTE</text>
+  <line x1="518" y1="236" x2="496" y2="170" stroke="#0f172a" stroke-width="1.5" marker-end="url(#seta)"/>
+
+  <!-- Seta de movimento -->
+  <text x="492" y="54" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#2563eb">MOVIMENTO</text>
+  <line x1="452" y1="68" x2="532" y2="68" stroke="#2563eb" stroke-width="2" marker-start="url(#seta-azul)" marker-end="url(#seta-azul)"/>
+
+  <!-- Ondas sonoras -->
+  <g fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round">
+    <path d="M554 90 Q568 112 554 133 Q540 154 554 176"/>
+    <path d="M578 86 Q594 110 578 133 Q562 156 578 180"/>
+    <path d="M602 82 Q620 108 602 133 Q584 158 602 184"/>
+    <path d="M626 86 Q642 110 626 133 Q610 156 626 180"/>
+    <path d="M650 90 Q664 112 650 133 Q636 154 650 176"/>
+  </g>
+  <text x="615" y="218" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">ONDAS SONORAS</text>
+</svg>

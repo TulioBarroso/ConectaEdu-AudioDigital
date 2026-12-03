@@ -5,6 +5,7 @@
 (function (global) {
   function aplicarTema(tema) {
     document.documentElement.setAttribute("data-theme", tema === "dark" ? "dark" : "light");
+    document.dispatchEvent(new CustomEvent("conecta:tema-alterado", { detail: { tema } }));
   }
 
   function montarShell() {
@@ -85,12 +86,38 @@
       });
     }
 
+    const btnSidebarImg = document.getElementById("btn-sidebar-imagem");
+    if (btnSidebarImg) {
+      btnSidebarImg.addEventListener("click", () => {
+        fecharMenu();
+        global.ConectaUI.abrirModalImagemPortal();
+      });
+    }
+  }
+
+  function vincularVideoIntrodutorio() {
+    document.querySelectorAll("[data-abrir-video-intro]").forEach((btn) => {
+      if (btn.dataset.videoIntroBound === "1") return;
+      btn.dataset.videoIntroBound = "1";
+      btn.addEventListener("click", () => {
+        global.ConectaUI.abrirModalVideoIntrodutorio(() => {
+          montarShell();
+          if (typeof global.atualizarDashboard === "function") {
+            global.atualizarDashboard();
+          }
+          if (typeof global.atualizarPaginaModulos === "function") {
+            global.atualizarPaginaModulos();
+          }
+        });
+      });
+    });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     const estado = global.ConectaStorage.carregarEstado();
     aplicarTema(estado.tema);
     montarShell();
+    vincularVideoIntrodutorio();
     global.ConectaUI.aplicarSpotlightCards();
   });
 

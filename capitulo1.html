@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConectaEdu — Capítulo 01: Propriedades Físicas do Som</title>
+  <meta
+    name="description"
+    content="Capítulo 01 de Áudio Digital: ondas de pressão atmosférica, transdutores, ondas senoidais, Fourier e representação analógica."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/variaveis.css" />
+  <link rel="stylesheet" href="css/componentes.css" />
+  <link rel="stylesheet" href="css/estilo.css" />
+
+  <script>
+    try {
+      const salvo = JSON.parse(localStorage.getItem("conectaedu_audio_digital_v1") || "{}");
+      if (salvo.tema === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body data-page="capitulo1.html" data-title="Cap. 01 · Propriedades Físicas do Som" data-capitulo="1">
+  <div class="app-shell">
+    <div id="sidebar-slot"></div>
+
+    <div class="main-area">
+      <div id="topbar-slot"></div>
+
+      <main class="page-container">
+        <header class="card chapter-header animate-in">
+          <div class="chapter-meta-row">
+            <span class="chapter-kicker">CAPÍTULO 01 · SLIDES 3–7</span>
+            <span class="badge badge-neutral">Duração estimada: 15 min</span>
+          </div>
+          <h1 class="chapter-title">Propriedades Físicas do Som</h1>
+          <p class="chapter-lead">
+            Fundamentos físicos das vibrações sonoras, conversão entre sinais acústicos e elétricos por transdutores,
+            decomposição de formas de onda pela Análise de Fourier e limitações da representação analógica.
+          </p>
+        </header>
+
+        <div class="chapter-layout">
+          <div class="chapter-main">
+            <!-- Seção 1.1: Vibrações e Transdutores (Slides 3 e 4) -->
+            <section class="card lesson-section" id="sec-transdutores">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">1.1 Vibrações Sonoras e Transdutores</h2>
+                <span class="slide-ref">Slides 3–4</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  No meio físico, o som consiste em vibrações mecânicas que se propagam como
+                  <strong>ondas de pressão atmosférica</strong>. Para serem transmitidas ou processadas por circuitos
+                  eletrônicos, essas vibrações precisam ser convertidas em sinais elétricos — e vice-versa — por dispositivos
+                  chamados <strong>transdutores</strong>.
+                </p>
+              </div>
+
+              <div class="compare-grid">
+                <div class="compare-card">
+                  <h3>Acústico &rarr; Elétrico (Microfone)</h3>
+                  <p>
+                    Capta as variações de pressão sonora no ar e as converte em uma tensão elétrica proporcional ao sinal acústico.
+                  </p>
+                </div>
+                <div class="compare-card">
+                  <h3>Elétrico &rarr; Acústico (Alto-falante)</h3>
+                  <p>
+                    Recebe uma tensão de áudio aplicada a uma bobina próxima a um ímã permanente, movimentando o cone para gerar ondas sonoras.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Mídia Obrigatória 1: Imagem Vetorial -->
+              <div class="media-slot" data-midia-slot="vetorial">
+                <div class="media-slot-bar">
+                  <div class="media-slot-info">
+                    <span>Mídia 02 · Imagem Vetorial (Esquema do Transdutor)</span>
+                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                  </div>
+                  <code class="media-slot-path">assets/svg/transdutor.svg</code>
+                </div>
+                <div class="media-slot-body">
+                  <figure class="media-figure">
+                    <img
+                      src="assets/svg/transdutor.svg"
+                      alt="Diagrama vetorial de um transdutor alto-falante com ímã permanente N/S, bobina, tensão de áudio, cone e ondas sonoras"
+                      data-midia-alvo="img"
+                    />
+                    <figcaption>
+                      Esquema baseado no Slide 4: a tensão elétrica na bobina interage com o campo do ímã permanente (polos N e S),
+                      produzindo movimento mecânico no cone e originando ondas de pressão sonora.
+                    </figcaption>
+                  </figure>
+                </div>
+                <div class="media-slot-foot">
+                  <span>Arquivo atual: <strong data-midia-arquivo-atual>transdutor.svg</strong></span>
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <label class="file-replace-label">
+                      <span>Testar arquivo local (.svg)</span>
+                      <input type="file" accept=".svg,image/svg+xml" class="file-replace-input" />
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
+                      Registrar visualização
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mídia Obrigatória 2: Imagem Matricial -->
+              <div class="media-slot" data-midia-slot="matricial">
+                <div class="media-slot-bar">
+                  <div class="media-slot-info">
+                    <span>Mídia 01 · Imagem Matricial (Corte do Alto-Falante)</span>
+                    <span class="badge badge-neutral" data-midia-badge>Não explorada</span>
+                  </div>
+                  <code class="media-slot-path">assets/img/transdutor-corte.png</code>
+                </div>
+                <div class="media-slot-body">
+                  <figure class="media-figure">
+                    <img
+                      src="assets/img/transdutor-corte.png"
+                      alt="Ilustração matricial em corte de um alto-falante mostrando ímã permanente, bobina de cobre, cone e propagação de pressão"
+                      data-midia-alvo="img"
+                    />
+                    <figcaption>
+                      Representação em mapa de bits (PNG) das camadas físicas do transdutor: carcaça, ímã permanente,
+                      enrolamento da bobina, cone e frentes de compressão acústica.
+                    </figcaption>
+                  </figure>
+                </div>
+                <div class="media-slot-foot">
+                  <span>Arquivo atual: <strong data-midia-arquivo-atual>transdutor-corte.png</strong></span>
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <label class="file-replace-label">
+                      <span>Carregar imagem local (.png/.jpg/.webp)</span>
+                      <input type="file" accept="image/png,image/jpeg,image/webp" class="file-replace-input" />
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" data-midia-confirmar>
+                      Registrar visualização
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Seção 1.2: Potência, Senoides e Análise de Fourier (Slides 5 e 6) -->
+            <section class="card lesson-section" id="sec-fourier">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">1.2 Forma das Vibrações e Análise de Fourier</h2>
+                <span class="slide-ref">Slides 5–6</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  As vibrações sonoras possuem características fundamentais que determinam sua energia e composição espectral:
+                </p>
+              </div>
+
+              <ul class="lesson-list">
+                <li><strong>Potência e amplitude:</strong> a potência sonora é proporcional ao quadrado da amplitude das vibrações.</li>
+                <li><strong>Forma mais simples:</strong> é a <strong>onda senoidal</strong> (tom puro, com uma única frequência).</li>
+                <li><strong>Formas complexas:</strong> sons naturais e musicais podem sempre ser analisados como uma combinação de ondas senoidais.</li>
+              </ul>
+
+              <div class="formula-box">
+                <span class="formula-expr">P &prop; A&sup2;</span>
+                <span class="formula-note">
+                  Dobrar a amplitude (A) de uma vibração quadruplica a potência sonora associada (Slide 5).
+                </span>
+              </div>
+
+              <div class="compare-grid">
+                <div class="compare-card">
+                  <h3>Síntese Aditiva (Additive synthesis)</h3>
+                  <p>
+                    Consiste em somar tons puros senoidais — (a), (b) e (c) — para construir uma forma de onda complexa (d).
+                  </p>
+                </div>
+                <div class="compare-card">
+                  <h3>Análise de Fourier (Fourier analysis)</h3>
+                  <p>
+                    Processo inverso: decompor uma forma de onda complexa (d) em seus componentes elementares de tons puros.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Laboratório Interativo: Síntese Aditiva / Fourier -->
+              <div class="lab-box" data-lab="fourier">
+                  <div class="lab-header">
+                    <div>
+                      <h3 class="lab-title">Simulador de Síntese Aditiva e Fourier</h3>
+                      <p class="lab-subtitle">
+                        Ajuste as amplitudes dos tons puros (f<sub>1</sub>, 2f<sub>1</sub>, 3f<sub>1</sub>) e observe a forma complexa resultante e a potência relativa.
+                      </p>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-fourier-som">
+                      <span>Ouvir síntese</span>
+                    </button>
+                  </div>
+
+                <canvas class="lab-canvas" id="lab-fourier-canvas" aria-label="Gráfico interativo de ondas senoidais e soma de Fourier"></canvas>
+
+                <div class="lab-controls-grid">
+                  <label class="slider-field">
+                    <span class="slider-label-row">
+                      <span>Onda (a) · f<sub>1</sub></span>
+                      <span id="val-fourier-a1">0.70</span>
+                    </span>
+                    <input type="range" id="fourier-a1" min="0" max="1" step="0.05" value="0.70" />
+                  </label>
+
+                  <label class="slider-field">
+                    <span class="slider-label-row">
+                      <span>Onda (b) · 2f<sub>1</sub></span>
+                      <span id="val-fourier-a2">0.35</span>
+                    </span>
+                    <input type="range" id="fourier-a2" min="0" max="1" step="0.05" value="0.35" />
+                  </label>
+
+                  <label class="slider-field">
+                    <span class="slider-label-row">
+                      <span>Onda (c) · 3f<sub>1</sub></span>
+                      <span id="val-fourier-a3">0.20</span>
+                    </span>
+                    <input type="range" id="fourier-a3" min="0" max="1" step="0.05" value="0.20" />
+                  </label>
+                </div>
+
+                <div class="lab-metrics-row lab-metrics-row-2">
+                  <label class="slider-field" style="flex-direction:row; align-items:center; justify-content:space-between; gap:12px;">
+                    <span class="slider-label-row" style="gap:8px;">
+                      <span>Frequência base (f<sub>1</sub>)</span>
+                      <span id="val-fourier-freq">220 Hz</span>
+                    </span>
+                    <input type="range" id="fourier-freq" min="110" max="440" step="10" value="220" style="max-width:160px;" />
+                  </label>
+
+                  <div class="lab-metric">
+                    <div class="lab-metric-label">Potência relativa (&Sigma; A<sub>i</sub>&sup2;)</div>
+                    <div class="lab-metric-val" id="val-fourier-potencia">0.65</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Seção 1.3: Representação Analógica (Slide 7) -->
+            <section class="card lesson-section" id="sec-analogica">
+              <div class="lesson-section-head">
+                <h2 class="lesson-section-title">1.3 A Representação Analógica do Som</h2>
+                <span class="slide-ref">Slide 7</span>
+              </div>
+
+              <div class="lesson-prose">
+                <p>
+                  Antes da era digital, toda captura, transmissão e gravação sonora dependia exclusivamente de grandezas contínuas:
+                </p>
+              </div>
+
+              <ul class="lesson-list">
+                <li><strong>Propagada como sinais elétricos:</strong> variações contínuas de tensão ou corrente ao longo de cabos e circuitos.</li>
+                <li><strong>Armazenada como sinais magnéticos:</strong> como em fitas cassete e rolos magnéticos, ou em sulcos mecânicos (discos de vinil).</li>
+                <li>
+                  <strong>Contaminação por ruído:</strong> em toda transformação, cópia ou transmissão analógica, ruídos externos somam-se ao sinal
+                  e não podem ser separados sem perda de informação — motivando a digitalização estudada no próximo capítulo.
+                </li>
+              </ul>
+            </section>
+
+            <!-- Navegação do Capítulo -->
+            <nav class="card chapter-pager" aria-label="Navegação entre capítulos">
+              <a href="modulos.html" class="btn btn-outline">
+                <span>&larr; Voltar aos Módulos</span>
+              </a>
+
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" data-btn-concluir-capitulo>
+                  <span>Marcar como concluído</span>
+                </button>
+                <a href="capitulo2.html" class="btn btn-outline">
+                  <span>Avançar para Cap. 02 &rarr;</span>
+                </a>
+              </div>
+            </nav>
+          </div>
+
+          <!-- Sumário Lateral do Capítulo -->
+          <aside class="card chapter-toc-card" aria-label="Neste capítulo">
+            <h2 class="chapter-toc-title">Neste capítulo</h2>
+            <nav class="chapter-toc-list">
+              <a href="#sec-transdutores" class="chapter-toc-link is-active">1.1 Vibrações e Transdutores</a>
+              <a href="#sec-fourier" class="chapter-toc-link">1.2 Senoides e Fourier</a>
+              <a href="#sec-analogica" class="chapter-toc-link">1.3 Representação Analógica</a>
+            </nav>
+
+            <div class="chapter-toc-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-btn-concluir-capitulo>
+                <span>Marcar como concluído</span>
+              </button>
+              <a href="modulos.html" class="btn btn-ghost btn-sm">Ver todos os módulos</a>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/dados-curso.js"></script>
+  <script src="js/icones.js"></script>
+  <script src="js/armazenamento.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/principal.js"></script>
+  <script src="js/interativos.js"></script>
+</body>
+</html>

@@ -84,7 +84,10 @@
       dados.capitulos.some((c) => c.id === id)
     );
     const totalMidias = dados.midiasObrigatorias.length;
-    const midiasVistas = estado.midiasExploradas.length;
+    const midiasValidas = (estado.midiasExploradas || []).filter((id) =>
+      dados.midiasObrigatorias.some((m) => m.id === id)
+    );
+    const midiasVistas = midiasValidas.length;
     const tentativas = estado.quizTentativas || [];
     const ultimaTentativa = tentativas.length > 0 ? tentativas[tentativas.length - 1] : null;
     const melhorNota =
@@ -155,6 +158,36 @@
     return true;
   }
 
+  function marcarUltimoCapitulo(capituloId) {
+    const cap = global.ConectaDados.capitulos.find((c) => c.id === capituloId);
+    if (!cap) return;
+    const estado = carregarEstado();
+    if (estado.ultimoCapitulo !== capituloId) {
+      estado.ultimoCapitulo = capituloId;
+      salvarEstado(estado);
+    }
+  }
+
+  function registrarTentativaQuiz(acertos, total) {
+    const qtdTotal = Math.max(Number(total) || 0, 1);
+    const qtdAcertos = Math.min(Math.max(Number(acertos) || 0, 0), qtdTotal);
+    const percentual = Math.round((qtdAcertos / qtdTotal) * 100);
+    const estado = carregarEstado();
+
+    const registro = {
+      id: "quiz-" + Date.now(),
+      acertos: qtdAcertos,
+      total: qtdTotal,
+      percentual,
+      timestamp: new Date().toISOString()
+    };
+
+    estado.quizTentativas = [...(estado.quizTentativas || []), registro];
+    salvarEstado(estado);
+    registrarAtividade(`Quiz concluído: ${qtdAcertos}/${qtdTotal} (${percentual}%)`, "award");
+    return registro;
+  }
+
   function reiniciarProgresso() {
     const atual = carregarEstado();
     const novo = criarEstadoPadrao();
@@ -181,6 +214,8 @@
     calcularResumoProgresso,
     alternarConclusaoCapitulo,
     marcarMidiaExplorada,
+    marcarUltimoCapitulo,
+    registrarTentativaQuiz,
     reiniciarProgresso
   };
 })(window);

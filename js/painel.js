@@ -1,11 +1,8 @@
 /* ==========================================================================
-   ConectaEdu — Lógica da Página de Dashboard (Hero, KPIs e Onda Acústica)
+   ConectaEdu — Lógica da Página de Dashboard (Hero e KPIs)
    ========================================================================== */
 
 (function (global) {
-  let audioCtx = null;
-  let osciladorAtivo = null;
-
   function animarContador(elemento, valorFinal, sufixo) {
     if (!elemento) return;
     const duracao = 520;
@@ -31,7 +28,7 @@
     const dicaProximo = document.getElementById("hero-proximo-texto");
 
     if (saudacaoEl) {
-      saudacaoEl.textContent = `Olá, ${resumo.estado.nomeEstudante}! Explore o universo do Áudio Digital`;
+      saudacaoEl.textContent = `Olá, ${resumo.estado.nomeEstudante}. Áudio Digital em Sistemas Multimídia`;
     }
 
     if (btnContinuar) {
@@ -106,144 +103,8 @@
     renderizarKPIs(resumo);
   }
 
-  /* Visualizador Acústico Interativo no Hero (Onda Senoidal vs Síntese Aditiva/Fourier) */
-  function iniciarOndaAcustica() {
-    const canvas = document.getElementById("hero-wave-canvas");
-    const btnModo = document.getElementById("btn-wave-modo");
-    const btnSom = document.getElementById("btn-wave-som");
-    const labelModo = document.getElementById("wave-freq-label");
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    let modo = "fourier"; // 'senoidal' | 'fourier'
-    let fase = 0;
-    let freqFator = 1;
-
-    function ajustarResolucao() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(rect.height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-    }
-
-    canvas.addEventListener("mousemove", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const xNorm = (e.clientX - rect.left) / Math.max(rect.width, 1);
-      freqFator = 0.7 + xNorm * 1.1;
-      if (osciladorAtivo && audioCtx) {
-        osciladorAtivo.frequency.setTargetAtTime(220 * freqFator, audioCtx.currentTime, 0.04);
-      }
-    });
-
-    canvas.addEventListener("mouseleave", () => {
-      freqFator = 1;
-      if (osciladorAtivo && audioCtx) {
-        osciladorAtivo.frequency.setTargetAtTime(220, audioCtx.currentTime, 0.08);
-      }
-    });
-
-    if (btnModo) {
-      btnModo.addEventListener("click", () => {
-        modo = modo === "fourier" ? "senoidal" : "fourier";
-        btnModo.textContent = modo === "fourier" ? "Modo: Fourier (Complexa)" : "Modo: Onda Senoidal";
-        if (labelModo) {
-          labelModo.textContent = modo === "fourier" ? "f₁ + f₂ + f₃" : "220 Hz pura";
-        }
-      });
-    }
-
-    if (btnSom) {
-      btnSom.addEventListener("click", () => {
-        const { icone } = global.ConectaIcones;
-        if (osciladorAtivo) {
-          osciladorAtivo.stop();
-          osciladorAtivo.disconnect();
-          osciladorAtivo = null;
-          btnSom.innerHTML = `${icone("volume2", 14)} <span>Ouvir tom</span>`;
-          return;
-        }
-        try {
-          const AudioContext = global.AudioContext || global.webkitAudioContext;
-          if (!audioCtx) audioCtx = new AudioContext();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = modo === "fourier" ? "triangle" : "sine";
-          osc.frequency.value = 220 * freqFator;
-          gain.gain.value = 0.035;
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osciladorAtivo = osc;
-          btnSom.innerHTML = `${icone("pause", 14)} <span>Silenciar</span>`;
-        } catch (err) {
-          global.ConectaUI.mostrarToast("Áudio indisponível", "Seu navegador bloqueou a Web Audio API.", "info");
-        }
-      });
-    }
-
-    function desenhar() {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      if (w === 0 || h === 0) {
-        requestAnimationFrame(desenhar);
-        return;
-      }
-
-      const estilo = getComputedStyle(document.documentElement);
-      const corBorda = estilo.getPropertyValue("--border").trim() || "#e2e8f0";
-      const corAccent = estilo.getPropertyValue("--accent").trim() || "#2563eb";
-      const corIndigo = estilo.getPropertyValue("--indigo").trim() || "#4f46e5";
-
-      ctx.clearRect(0, 0, w, h);
-
-      // Linha central (eixo de equilíbrio de pressão)
-      ctx.beginPath();
-      ctx.strokeStyle = corBorda;
-      ctx.lineWidth = 1;
-      ctx.moveTo(0, h / 2);
-      ctx.lineTo(w, h / 2);
-      ctx.stroke();
-
-      const grad = ctx.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, corAccent);
-      grad.addColorStop(1, corIndigo);
-
-      ctx.beginPath();
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 2.4;
-
-      for (let x = 0; x <= w; x += 2) {
-        const t = (x / w) * Math.PI * 4 * freqFator + fase;
-        let yNorm = Math.sin(t) * 0.68;
-        if (modo === "fourier") {
-          yNorm =
-            Math.sin(t) * 0.52 +
-            Math.sin(t * 2) * 0.24 +
-            Math.sin(t * 3) * 0.14;
-        }
-        const y = h / 2 - yNorm * (h * 0.38);
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      fase += 0.045;
-      requestAnimationFrame(desenhar);
-    }
-
-    ajustarResolucao();
-    window.addEventListener("resize", ajustarResolucao);
-    requestAnimationFrame(desenhar);
-  }
-
   document.addEventListener("DOMContentLoaded", () => {
     atualizarDashboard();
-    iniciarOndaAcustica();
   });
 
   global.atualizarDashboard = atualizarDashboard;

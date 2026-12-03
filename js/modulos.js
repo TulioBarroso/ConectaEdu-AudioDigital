@@ -248,6 +248,9 @@
     container.innerHTML = global.ConectaDados.midiasObrigatorias
       .map((m) => {
         const explorada = vistas.includes(m.id);
+        const capsTexto = (m.capitulos || [m.capitulo])
+          .map((n) => `0${n}`)
+          .join(" e ");
         return `
           <div class="media-map-item ${explorada ? "is-explored" : ""}">
             <span class="media-map-icon">
@@ -256,7 +259,7 @@
             <div>
               <div class="media-map-title">${m.nome}</div>
               <div class="media-map-meta">
-                Capítulo 0${m.capitulo} · ${explorada ? "Explorada" : "Pendente"}
+                Cap. ${capsTexto} · ${explorada ? "Explorada" : "Pendente"}
               </div>
               <code class="media-map-path">${m.pasta}</code>
             </div>
@@ -296,7 +299,7 @@
         <li class="pending-item">
           <div>
             <div class="pending-item-title">Quiz Interativo de Áudio Digital</div>
-            <div class="pending-item-sub">5 questões sorteadas de um banco com 15+ perguntas</div>
+            <div class="pending-item-sub">5 questões sorteadas de um banco com 20 perguntas</div>
           </div>
           <a href="quiz.html" class="btn btn-outline btn-sm">
             <span>Fazer Quiz</span>
@@ -331,7 +334,11 @@
     botoes.forEach((btn) => {
       btn.addEventListener("click", () => {
         filtroModulo = btn.getAttribute("data-filtro-catalogo");
-        botoes.forEach((b) => b.classList.toggle("is-active", b === btn));
+        botoes.forEach((b) => {
+          const ativo = b === btn;
+          b.classList.toggle("is-active", ativo);
+          b.setAttribute("aria-pressed", ativo ? "true" : "false");
+        });
         renderizarCatalogoModulos(global.ConectaStorage.calcularResumoProgresso());
       });
     });
@@ -343,10 +350,30 @@
         renderizarCatalogoModulos(global.ConectaStorage.calcularResumoProgresso());
       });
     }
+
+    const btnReset = document.getElementById("btn-reiniciar-progresso");
+    if (btnReset) {
+      btnReset.addEventListener("click", () => {
+        global.ConectaUI.abrirModal({
+          titulo: "Reiniciar progresso do curso?",
+          descricao: "Isso apagará capítulos concluídos, mídias exploradas e tentativas do quiz salvas localmente.",
+          textoConfirmar: "Sim, reiniciar",
+          classeConfirmar: "btn-primary",
+          aoConfirmar: () => {
+            global.ConectaStorage.reiniciarProgresso();
+            global.ConectaPrincipal.montarShell();
+            atualizarPaginaModulos();
+            global.ConectaUI.mostrarToast("Progresso reiniciado", "Todos os indicadores foram zerados.", "rotateCcw");
+          }
+        });
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     iniciarControles();
     atualizarPaginaModulos();
   });
+
+  global.atualizarPaginaModulos = atualizarPaginaModulos;
 })(window);

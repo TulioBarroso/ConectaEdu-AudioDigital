@@ -3,6 +3,15 @@
    ========================================================================== */
 
 (function (global) {
+  function escaparHtml(texto) {
+    return String(texto == null ? "" : texto)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function garantirContainers() {
     if (!document.getElementById("toast-container")) {
       const tc = document.createElement("div");
@@ -43,8 +52,8 @@
     toast.innerHTML = `
       <span class="toast-icon">${icone(iconeNome || "info", 18)}</span>
       <div>
-        <div class="toast-title">${titulo}</div>
-        ${texto ? `<div class="toast-text">${texto}</div>` : ""}
+        <div class="toast-title">${escaparHtml(titulo)}</div>
+        ${texto ? `<div class="toast-text">${escaparHtml(texto)}</div>` : ""}
       </div>
     `;
     container.appendChild(toast);
@@ -59,14 +68,46 @@
 
   function fecharModal() {
     const mb = document.getElementById("modal-backdrop");
+    const dialog = document.getElementById("modal-dialog");
+    if (dialog) {
+      dialog.querySelectorAll("video, audio").forEach((el) => {
+        try {
+          el.pause();
+          el.removeAttribute("src");
+          el.load();
+        } catch (e) {}
+      });
+      dialog.innerHTML = "";
+      dialog.classList.remove("modal-dialog-lg");
+    }
     if (mb) mb.classList.remove("is-open");
   }
 
-  function abrirModal({ titulo, descricao, conteudoHtml, textoConfirmar, classeConfirmar, aoConfirmar }) {
+  function abrirModal({
+    titulo,
+    descricao,
+    conteudoHtml,
+    textoConfirmar,
+    classeConfirmar,
+    aoConfirmar,
+    tamanho,
+    somenteFechar
+  }) {
     garantirContainers();
     const { icone } = global.ConectaIcones;
     const mb = document.getElementById("modal-backdrop");
     const dialog = document.getElementById("modal-dialog");
+
+    dialog.classList.toggle("modal-dialog-lg", tamanho === "lg");
+
+    const acoesHtml = somenteFechar
+      ? `<button type="button" class="btn btn-outline" id="modal-cancel">Fechar</button>`
+      : `
+        <button type="button" class="btn btn-outline" id="modal-cancel">Cancelar</button>
+        <button type="button" class="btn ${classeConfirmar || "btn-primary"}" id="modal-confirm">
+          ${textoConfirmar || "Confirmar"}
+        </button>
+      `;
 
     dialog.innerHTML = `
       <div class="modal-header">
@@ -80,35 +121,37 @@
       </div>
       ${conteudoHtml || ""}
       <div class="modal-actions">
-        <button type="button" class="btn btn-outline" id="modal-cancel">Cancelar</button>
-        <button type="button" class="btn ${classeConfirmar || "btn-primary"}" id="modal-confirm">
-          ${textoConfirmar || "Confirmar"}
-        </button>
+        ${acoesHtml}
       </div>
     `;
 
     mb.classList.add("is-open");
 
     const input = dialog.querySelector("input");
+    const btnConfirm = dialog.querySelector("#modal-confirm");
     if (input) {
       setTimeout(() => {
         input.focus();
         input.select();
       }, 40);
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          dialog.querySelector("#modal-confirm").click();
-        }
-      });
+      if (btnConfirm) {
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            btnConfirm.click();
+          }
+        });
+      }
     }
 
     dialog.querySelector("#modal-close-x").addEventListener("click", fecharModal);
     dialog.querySelector("#modal-cancel").addEventListener("click", fecharModal);
-    dialog.querySelector("#modal-confirm").addEventListener("click", () => {
-      const fechar = aoConfirmar ? aoConfirmar(dialog) : true;
-      if (fechar !== false) fecharModal();
-    });
+    if (btnConfirm) {
+      btnConfirm.addEventListener("click", () => {
+        const fechar = aoConfirmar ? aoConfirmar(dialog) : true;
+        if (fechar !== false) fecharModal();
+      });
+    }
   }
 
   function renderizarSidebar(paginaAtual) {
@@ -191,7 +234,7 @@
                     ${icone("helpCircle", 17)}
                     <span class="nav-item-label">Quiz Interativo</span>
                   </span>
-                  <span class="nav-pill">${resumo.melhorNota !== null ? resumo.melhorNota + "%" : "15+ Q"}</span>
+                  <span class="nav-pill">${resumo.melhorNota !== null ? resumo.melhorNota + "%" : "20 Q"}</span>
                 </a>
               </li>
             </ul>
@@ -199,6 +242,14 @@
         </nav>
 
         <div class="sidebar-footer">
+          <button type="button" class="sidebar-inspire-btn" id="btn-sidebar-imagem" data-abrir-imagem-sidebar>
+            <span class="sidebar-inspire-btn-main">
+              ${icone("image", 16)}
+              <span>Mensagem do dia</span>
+            </span>
+            ${icone("chevronRight", 14)}
+          </button>
+
           <div class="sidebar-progress-box">
             <div class="sidebar-progress-top">
               <span>Progresso do Curso</span>
@@ -238,8 +289,8 @@
 
         <div class="topbar-actions">
           <button type="button" class="student-chip" id="btn-editar-estudante" title="Editar nome do estudante">
-            <span class="student-avatar">${inicial}</span>
-            <span class="student-chip-name">${estado.nomeEstudante}</span>
+            <span class="student-avatar">${escaparHtml(inicial)}</span>
+            <span class="student-chip-name">${escaparHtml(estado.nomeEstudante)}</span>
           </button>
           <button type="button" class="btn btn-outline btn-icon" id="btn-alternar-tema" aria-label="${temaLabel}" title="${temaLabel}">
             ${icone(temaIcone, 17)}
@@ -261,12 +312,68 @@
     });
   }
 
+  function abrirModalVideoIntrodutorio(aoExplorar) {
+    abrirModal({
+      titulo: "Vídeo Introdutório do Portal",
+      descricao: "Apresentação geral do ConectaEdu — Áudio Digital.",
+      tamanho: "lg",
+      somenteFechar: true,
+      conteudoHtml: `
+        <div class="modal-video-wrap">
+          <video
+            class="modal-video"
+            id="video-introdutorio-player"
+            controls
+            autoplay
+            playsinline
+            src="assets/video/VIDEO%20INTRODUTORIO%20DO%20PORTAL.mp4"
+          >
+            Seu navegador não suporta a reprodução de vídeo MP4.
+          </video>
+        </div>
+      `
+    });
+
+    const videoEl = document.getElementById("video-introdutorio-player");
+    if (videoEl) {
+      videoEl.addEventListener(
+        "play",
+        () => {
+          if (global.ConectaStorage.marcarMidiaExplorada("video") && typeof aoExplorar === "function") {
+            aoExplorar();
+          }
+        },
+        { once: true }
+      );
+    }
+  }
+
+  function abrirModalImagemPortal() {
+    abrirModal({
+      titulo: "Mensagem do dia",
+      tamanho: "lg",
+      somenteFechar: true,
+      conteudoHtml: `
+        <div class="modal-image-wrap">
+          <img
+            class="modal-image"
+            src="assets/img/mensagem-ouvir-mundo.png"
+            alt="Aprenda a ouvir o mundo e ele passa a falar com você."
+          />
+        </div>
+      `
+    });
+  }
+
   global.ConectaUI = {
+    escaparHtml,
     renderizarSidebar,
     renderizarTopbar,
     aplicarSpotlightCards,
     mostrarToast,
     abrirModal,
+    abrirModalVideoIntrodutorio,
+    abrirModalImagemPortal,
     fecharModal
   };
 })(window);
