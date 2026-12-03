@@ -212,34 +212,34 @@ svg.lucide {
   gap: 10px;
 }
 
-.sidebar-inspire-btn {
-  width: 100%;
-  display: flex;
+.topbar-inspire-btn {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 11px;
-  border-radius: var(--radius-md);
-  background: var(--bg-app);
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   color: var(--text-secondary);
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.sidebar-inspire-btn:hover {
+.topbar-inspire-btn:hover {
   background: var(--bg-subtle);
   color: var(--text-primary);
   border-color: var(--border-strong);
 }
 
-.sidebar-inspire-btn-main {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.topbar-inspire-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .sidebar-progress-box {
@@ -2151,7 +2151,13 @@ svg.lucide {
     align-items: flex-start;
   }
 
-  .student-chip-name {
+  .student-chip-name,
+  .topbar-inspire-label {
     display: none;
+  }
+
+  .topbar-inspire-btn {
+    width: 36px;
+    padding: 0;
   }
 }

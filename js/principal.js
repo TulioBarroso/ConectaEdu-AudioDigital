@@ -86,10 +86,9 @@
       });
     }
 
-    const btnSidebarImg = document.getElementById("btn-sidebar-imagem");
-    if (btnSidebarImg) {
-      btnSidebarImg.addEventListener("click", () => {
-        fecharMenu();
+    const btnMensagemDia = document.getElementById("btn-mensagem-dia");
+    if (btnMensagemDia) {
+      btnMensagemDia.addEventListener("click", () => {
         global.ConectaUI.abrirModalImagemPortal();
       });
     }

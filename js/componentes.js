@@ -242,14 +242,6 @@
         </nav>
 
         <div class="sidebar-footer">
-          <button type="button" class="sidebar-inspire-btn" id="btn-sidebar-imagem" data-abrir-imagem-sidebar>
-            <span class="sidebar-inspire-btn-main">
-              ${icone("image", 16)}
-              <span>Mensagem do dia</span>
-            </span>
-            ${icone("chevronRight", 14)}
-          </button>
-
           <div class="sidebar-progress-box">
             <div class="sidebar-progress-top">
               <span>Progresso do Curso</span>
@@ -259,7 +251,7 @@
               <div class="progress-fill" style="width: ${resumo.percentualGeral}%;"></div>
             </div>
             <div class="sidebar-progress-meta">
-              ${resumo.concluidosCount} de ${resumo.totalCapitulos} módulos · ${resumo.midiasVistasCount}/${resumo.totalMidias} mídias
+              ${resumo.concluidosCount} de ${resumo.totalCapitulos} módulos
             </div>
           </div>
         </div>
@@ -288,6 +280,10 @@
         </div>
 
         <div class="topbar-actions">
+          <button type="button" class="topbar-inspire-btn" id="btn-mensagem-dia" title="Abrir mensagem do dia">
+            ${icone("image", 15)}
+            <span class="topbar-inspire-label">Mensagem do dia</span>
+          </button>
           <button type="button" class="student-chip" id="btn-editar-estudante" title="Editar nome do estudante">
             <span class="student-avatar">${escaparHtml(inicial)}</span>
             <span class="student-chip-name">${escaparHtml(estado.nomeEstudante)}</span>
