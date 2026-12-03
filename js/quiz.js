@@ -244,11 +244,20 @@
       const acertos = registros.filter((r) => r.acertou).length;
       const tentativa = global.ConectaStorage.registrarTentativaQuiz(acertos, total);
       const resumo = global.ConectaStorage.calcularResumoProgresso();
+      const minimoAcertos = resumo.minimoAcertosQuiz || 3;
+      const aprovouTentativa = acertos >= minimoAcertos;
+      const statusProgressoQuiz = aprovouTentativa
+        ? "Você atingiu o mínimo de 3 acertos e garantiu os 20% do quiz no progresso do curso."
+        : resumo.quizAprovado
+        ? "Abaixo de 3 acertos nesta tentativa, mas os 20% do quiz continuam garantidos por uma tentativa anterior."
+        : `Acerte pelo menos ${minimoAcertos} de ${total} questões para completar os 20% do quiz no progresso do curso.`;
 
       global.ConectaPrincipal.montarShell();
       global.ConectaUI.mostrarToast(
-        "Quiz concluído",
-        `Você acertou ${acertos} de ${total} questões (${tentativa.percentual}%).`,
+        aprovouTentativa ? "Quiz concluído!" : "Tentativa registrada",
+        aprovouTentativa
+          ? `Você acertou ${acertos} de ${total} (${tentativa.percentual}%) e garantiu os 20% do progresso.`
+          : `Você acertou ${acertos} de ${total} (${tentativa.percentual}%). Acerte ${minimoAcertos} ou mais para completar os 20%.`,
         "award"
       );
 
@@ -286,11 +295,16 @@
       raiz.innerHTML = `
         <section class="card quiz-result-summary animate-in">
           <div>
-            <span class="badge badge-neutral">Resultado da Tentativa #${resumo.tentativasCount}</span>
+            <span class="badge ${aprovouTentativa ? "badge-success" : "badge-warning"}">
+              Resultado da Tentativa #${resumo.tentativasCount} · ${aprovouTentativa ? "Quiz concluído (+20%)" : "Mín. 3 acertos para +20%"}
+            </span>
             <h2 class="chapter-title" style="margin-top:10px; font-size:1.45rem;">
               ${acertos} de ${total} questões corretas
             </h2>
             <p class="card-subtitle" style="margin-top:6px;">
+              ${statusProgressoQuiz}
+            </p>
+            <p class="card-subtitle" style="margin-top:4px;">
               Melhor nota: ${resumo.melhorNota}% · Média geral: ${resumo.mediaNota}% · Progresso do curso: ${resumo.percentualGeral}%
             </p>
           </div>

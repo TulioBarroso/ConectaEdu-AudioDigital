@@ -47,17 +47,15 @@
         resumo.percentualGeral === 100
           ? "Trilha completa! Todos os módulos e o quiz foram concluídos."
           : `${resumo.concluidosCount} de ${resumo.totalCapitulos} capítulos (80%) + Quiz ${
-              resumo.tentativasCount > 0 ? "realizado (20%)" : "pendente (20%)"
+              resumo.quizAprovado ? "concluído (20%)" : "pendente (mín. 3 acertos para 20%)"
             }.`;
     }
 
     // Status concluídos vs pendentes
     const elConcluidos = document.getElementById("split-concluidos-val");
     const elPendentes = document.getElementById("split-pendentes-val");
-    const elMidias = document.getElementById("split-midias-val");
     if (elConcluidos) elConcluidos.textContent = `${resumo.concluidosCount} / ${resumo.totalCapitulos}`;
     if (elPendentes) elPendentes.textContent = `${resumo.pendentesCount}`;
-    if (elMidias) elMidias.textContent = `${resumo.midiasVistasCount} / ${resumo.totalMidias}`;
 
     // Desempenho no Quiz
     const elMelhor = document.getElementById("quiz-stat-melhor");

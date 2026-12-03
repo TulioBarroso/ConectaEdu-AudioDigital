@@ -4,6 +4,7 @@
 
 (function (global) {
   const CHAVE_ESTADO = "conectaedu_audio_digital_v1";
+  const MINIMO_ACERTOS_QUIZ = 3;
 
   function criarEstadoPadrao() {
     return {
@@ -87,9 +88,10 @@
           )
         : null;
 
-    // 80% pelos 4 capítulos (20% cada) + 20% por realizar o quiz
+    // 80% pelos 4 capítulos (20% cada) + 20% ao acertar 3 ou mais questões no quiz
+    const quizAprovado = tentativas.some((t) => Number(t.acertos) >= MINIMO_ACERTOS_QUIZ);
     const pesoCapitulos = (concluidos.length / totalCapitulos) * 80;
-    const pesoQuiz = tentativas.length > 0 ? 20 : 0;
+    const pesoQuiz = quizAprovado ? 20 : 0;
     const percentualGeral = Math.round(pesoCapitulos + pesoQuiz);
 
     const proximoCapitulo =
@@ -104,6 +106,8 @@
       totalMidias,
       midiasVistasCount: midiasVistas,
       tentativasCount: tentativas.length,
+      quizAprovado,
+      minimoAcertosQuiz: MINIMO_ACERTOS_QUIZ,
       ultimaNota: ultimaTentativa ? ultimaTentativa.percentual : null,
       melhorNota,
       mediaNota,
