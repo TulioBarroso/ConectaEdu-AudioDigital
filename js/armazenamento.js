@@ -9,6 +9,7 @@
     return {
       nomeEstudante: "Estudante",
       tema: "light",
+      acessibilidadeAudio: false,
       capitulosConcluidos: [],
       ultimoCapitulo: null,
       midiasExploradas: [],
@@ -74,6 +75,19 @@
     estado.tema = estado.tema === "dark" ? "light" : "dark";
     salvarEstado(estado);
     return estado.tema;
+  }
+
+  function alternarAcessibilidadeAudio() {
+    const estado = carregarEstado();
+    estado.acessibilidadeAudio = !estado.acessibilidadeAudio;
+    salvarEstado(estado);
+    registrarAtividade(
+      estado.acessibilidadeAudio
+        ? "Acessibilidade por áudio ativada"
+        : "Acessibilidade por áudio desativada",
+      "earOff"
+    );
+    return estado.acessibilidadeAudio;
   }
 
   function calcularResumoProgresso() {
@@ -211,6 +225,7 @@
     registrarAtividade,
     definirNomeEstudante,
     alternarTema,
+    alternarAcessibilidadeAudio,
     calcularResumoProgresso,
     alternarConclusaoCapitulo,
     marcarMidiaExplorada,

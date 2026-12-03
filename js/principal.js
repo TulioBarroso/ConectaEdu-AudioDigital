@@ -3,6 +3,55 @@
    ========================================================================== */
 
 (function (global) {
+  const CHAVE_AUDIO_PENDENTE = "conectaedu_audio_nav_pendente";
+  let audioNavAtual = null;
+
+  function pararAudioAcessibilidade() {
+    if (audioNavAtual) {
+      try {
+        audioNavAtual.pause();
+        audioNavAtual.currentTime = 0;
+      } catch (e) {}
+      audioNavAtual = null;
+    }
+  }
+
+  function tocarAudioAcessibilidade(src) {
+    if (!src) return;
+    pararAudioAcessibilidade();
+    const audio = new Audio(src);
+    audioNavAtual = audio;
+    const promessa = audio.play();
+    if (promessa && typeof promessa.catch === "function") {
+      promessa.catch(() => {
+        const retomar = () => {
+          document.removeEventListener("pointerdown", retomar);
+          document.removeEventListener("keydown", retomar);
+          if (global.ConectaStorage.carregarEstado().acessibilidadeAudio) {
+            const novo = new Audio(src);
+            audioNavAtual = novo;
+            novo.play().catch(() => {});
+          }
+        };
+        document.addEventListener("pointerdown", retomar, { once: true });
+        document.addEventListener("keydown", retomar, { once: true });
+      });
+    }
+  }
+
+  function obterAudioDaPagina(pagina) {
+    const mapa = {
+      "index.html": "assets/audio/audio_dashboard.wav",
+      "modulos.html": "assets/audio/audio_modulos.wav",
+      "capitulo1.html": "assets/audio/audio_capitulo1.wav",
+      "capitulo2.html": "assets/audio/audio_capitulo2.wav",
+      "capitulo3.html": "assets/audio/audio_capitulo3.wav",
+      "capitulo4.html": "assets/audio/audio_capitulo4.wav",
+      "quiz.html": "assets/audio/audio_quiz.wav"
+    };
+    return mapa[pagina] || null;
+  }
+
   function aplicarTema(tema) {
     document.documentElement.setAttribute("data-theme", tema === "dark" ? "dark" : "light");
     document.dispatchEvent(new CustomEvent("conecta:tema-alterado", { detail: { tema } }));
@@ -92,6 +141,56 @@
         global.ConectaUI.abrirModalImagemPortal();
       });
     }
+
+    const btnAcess = document.getElementById("btn-acessibilidade-audio");
+    if (btnAcess) {
+      btnAcess.addEventListener("click", () => {
+        const ativo = global.ConectaStorage.alternarAcessibilidadeAudio();
+        montarShell();
+        if (ativo) {
+          tocarAudioAcessibilidade(obterAudioDaPagina(pagina));
+          global.ConectaUI.mostrarToast(
+            "Acessibilidade por áudio ativada",
+            "Os botões da barra lateral agora narram cada seção.",
+            "earOff"
+          );
+        } else {
+          pararAudioAcessibilidade();
+          try {
+            sessionStorage.removeItem(CHAVE_AUDIO_PENDENTE);
+          } catch (e) {}
+          global.ConectaUI.mostrarToast(
+            "Acessibilidade por áudio desativada",
+            "A narração automática de navegação foi desligada.",
+            "earOff"
+          );
+        }
+      });
+    }
+
+    if (sidebar) {
+      sidebar.querySelectorAll("a[data-audio]").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          const estadoAtual = global.ConectaStorage.carregarEstado();
+          if (!estadoAtual.acessibilidadeAudio) return;
+
+          const audioSrc = link.getAttribute("data-audio");
+          const rota = link.getAttribute("data-rota");
+          if (!audioSrc) return;
+
+          if (rota === pagina) {
+            e.preventDefault();
+            fecharMenu();
+            tocarAudioAcessibilidade(audioSrc);
+            return;
+          }
+
+          try {
+            sessionStorage.setItem(CHAVE_AUDIO_PENDENTE, audioSrc);
+          } catch (err) {}
+        });
+      });
+    }
   }
 
   function vincularVideoIntrodutorio() {
@@ -118,6 +217,16 @@
     montarShell();
     vincularVideoIntrodutorio();
     global.ConectaUI.aplicarSpotlightCards();
+
+    if (estado.acessibilidadeAudio) {
+      try {
+        const pendente = sessionStorage.getItem(CHAVE_AUDIO_PENDENTE);
+        if (pendente) {
+          sessionStorage.removeItem(CHAVE_AUDIO_PENDENTE);
+          tocarAudioAcessibilidade(pendente);
+        }
+      } catch (e) {}
+    }
   });
 
   global.ConectaPrincipal = { montarShell, aplicarTema };
