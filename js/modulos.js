@@ -31,7 +31,7 @@
     const circulo = document.getElementById("ring-fg-progresso");
     const valorEl = document.getElementById("ring-percentual-valor");
     const descEl = document.getElementById("ring-progresso-desc");
-    const raio = 38;
+    const raio = circulo ? Number(circulo.getAttribute("r")) || 54 : 54;
     const circunferencia = 2 * Math.PI * raio;
 
     if (circulo) {

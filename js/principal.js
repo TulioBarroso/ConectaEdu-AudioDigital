@@ -39,19 +39,6 @@
     }
   }
 
-  function obterAudioDaPagina(pagina) {
-    const mapa = {
-      "index.html": "assets/audio/audio_dashboard.wav",
-      "modulos.html": "assets/audio/audio_modulos.wav",
-      "capitulo1.html": "assets/audio/audio_capitulo1.wav",
-      "capitulo2.html": "assets/audio/audio_capitulo2.wav",
-      "capitulo3.html": "assets/audio/audio_capitulo3.wav",
-      "capitulo4.html": "assets/audio/audio_capitulo4.wav",
-      "quiz.html": "assets/audio/audio_quiz.wav"
-    };
-    return mapa[pagina] || null;
-  }
-
   function aplicarTema(tema) {
     document.documentElement.setAttribute("data-theme", tema === "dark" ? "dark" : "light");
     document.dispatchEvent(new CustomEvent("conecta:tema-alterado", { detail: { tema } }));
@@ -148,7 +135,6 @@
         const ativo = global.ConectaStorage.alternarAcessibilidadeAudio();
         montarShell();
         if (ativo) {
-          tocarAudioAcessibilidade(obterAudioDaPagina(pagina));
           global.ConectaUI.mostrarToast(
             "Acessibilidade por áudio ativada",
             "Os botões da barra lateral agora narram cada seção.",
