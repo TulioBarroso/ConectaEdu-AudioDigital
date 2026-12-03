@@ -1,7 +1,3 @@
-/* ==========================================================================
-   ConectaEdu — Layout App Shell e Página de Dashboard
-   ========================================================================== */
-
 *,
 *::before,
 *::after {
@@ -23,11 +19,16 @@ body {
   overflow-x: hidden;
 }
 
-h1, h2, h3, h4, p {
+h1,
+h2,
+h3,
+h4,
+p {
   margin: 0;
 }
 
-ul, ol {
+ul,
+ol {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -989,7 +990,7 @@ svg.lucide {
   line-height: 1.45;
 }
 
-.module-syllabus li + li {
+.module-syllabus li+li {
   margin-top: 6px;
 }
 
@@ -1174,7 +1175,7 @@ svg.lucide {
   line-height: 1.65;
 }
 
-.lesson-prose p + p {
+.lesson-prose p+p {
   margin-top: 12px;
 }
 
