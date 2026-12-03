@@ -211,11 +211,79 @@
     });
   }
 
+  function vincularLeituraCapitulo() {
+    const { icone } = global.ConectaIcones;
+    let leituraAtual = null;
+
+    document.querySelectorAll("[data-leitura-audio]").forEach((btn) => {
+      if (btn.dataset.leituraBound === "1") return;
+      btn.dataset.leituraBound = "1";
+
+      const src = btn.getAttribute("data-leitura-audio");
+      if (!src) return;
+
+      let audioCap = null;
+
+      function atualizarBotao(tocando) {
+        btn.classList.toggle("is-playing", tocando);
+        btn.setAttribute("aria-pressed", tocando ? "true" : "false");
+        btn.innerHTML = tocando
+          ? `${icone("pause", 16)} <span>Pausar leitura</span>`
+          : `${icone("volume2", 16)} <span>Leitura</span>`;
+      }
+
+      btn.addEventListener("click", () => {
+        pararAudioAcessibilidade();
+
+        if (!audioCap) {
+          audioCap = new Audio(src);
+          audioCap.preload = "none";
+          audioCap.addEventListener("ended", () => {
+            audioCap.currentTime = 0;
+            atualizarBotao(false);
+          });
+          audioCap.addEventListener("error", () => {
+            atualizarBotao(false);
+            global.ConectaUI.mostrarToast(
+              "Áudio de leitura indisponível",
+              "Verifique se o arquivo de narração está na pasta assets/audio/.",
+              "volume2"
+            );
+          });
+        }
+
+        if (leituraAtual && leituraAtual.audio !== audioCap) {
+          leituraAtual.audio.pause();
+          leituraAtual.atualizar(false);
+        }
+
+        if (audioCap.paused) {
+          leituraAtual = { audio: audioCap, atualizar: atualizarBotao };
+          audioCap
+            .play()
+            .then(() => atualizarBotao(true))
+            .catch(() => {
+              atualizarBotao(false);
+              global.ConectaUI.mostrarToast(
+                "Não foi possível iniciar o áudio",
+                "Tente clicar novamente no botão Leitura.",
+                "volume2"
+              );
+            });
+        } else {
+          audioCap.pause();
+          atualizarBotao(false);
+        }
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     const estado = global.ConectaStorage.carregarEstado();
     aplicarTema(estado.tema);
     montarShell();
     vincularVideoIntrodutorio();
+    vincularLeituraCapitulo();
     global.ConectaUI.aplicarSpotlightCards();
 
     if (estado.acessibilidadeAudio) {

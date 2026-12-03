@@ -1310,6 +1310,18 @@ svg.lucide {
   line-height: 1.55;
 }
 
+.chapter-header-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.chapter-read-btn.is-playing {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* Sumário lateral do capítulo */
 .chapter-toc-card {
   position: sticky;
