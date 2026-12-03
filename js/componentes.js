@@ -176,7 +176,7 @@
           </div>
 
           <div>
-            <div class="nav-group-label">Capítulos (Não-Linear)</div>
+            <div class="nav-group-label">Capítulos</div>
             <ul class="nav-list">
               ${capitulosLinks}
             </ul>
