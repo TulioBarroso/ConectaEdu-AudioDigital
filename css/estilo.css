@@ -569,14 +569,6 @@ svg.lucide {
   gap: 8px;
 }
 
-/* Grid Principal (Módulos + Painel Lateral) */
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: 1.55fr 1fr;
-  gap: 20px;
-  align-items: start;
-}
-
 .section-heading {
   display: flex;
   align-items: center;
@@ -596,21 +588,6 @@ svg.lucide {
   font-size: 0.8125rem;
   color: var(--text-muted);
   margin-top: 2px;
-}
-
-/* Lista de Cards dos 4 Capítulos */
-.modules-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.module-card {
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
 }
 
 .module-card-head {
@@ -658,23 +635,6 @@ svg.lucide {
   border-radius: var(--radius-sm);
 }
 
-.module-footer {
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.module-media-tags {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-}
-
 .empty-state {
   grid-column: 1 / -1;
   padding: 34px 20px;
@@ -683,118 +643,6 @@ svg.lucide {
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
-}
-
-/* Coluna Direita */
-.side-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-/* Checklist das 6 Mídias */
-.media-checklist {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.media-check-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 10px;
-  border-radius: var(--radius-md);
-  background: var(--bg-app);
-  border: 1px solid var(--border);
-  font-size: 0.79rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.media-check-item.is-explored {
-  border-color: var(--success);
-  background: var(--success-soft);
-  color: var(--text-primary);
-}
-
-.media-check-dot {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  color: var(--text-muted);
-  flex-shrink: 0;
-}
-
-.media-check-item.is-explored .media-check-dot {
-  background: var(--success);
-  border-color: var(--success);
-  color: #ffffff;
-}
-
-/* Atividades Recentes */
-.activity-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.activity-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 11px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-
-.activity-item:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.activity-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-md);
-  background: var(--bg-subtle);
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.activity-title {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.activity-time {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.danger-zone-row {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.danger-zone-text {
-  font-size: 0.78rem;
-  color: var(--text-muted);
 }
 
 /* ==========================================================================
@@ -1166,101 +1014,6 @@ svg.lucide {
   flex-wrap: wrap;
 }
 
-/* Mapa de Mídias e Pendências */
-.progress-details-grid {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 16px;
-}
-
-.media-map-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.media-map-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px;
-  border-radius: var(--radius-md);
-  background: var(--bg-app);
-  border: 1px solid var(--border);
-}
-
-.media-map-item.is-explored {
-  border-color: var(--success);
-  background: var(--success-soft);
-}
-
-.media-map-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.media-map-item.is-explored .media-map-icon {
-  color: var(--success);
-  border-color: var(--success);
-}
-
-.media-map-title {
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.media-map-meta {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.media-map-path {
-  display: inline-block;
-  margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--text-secondary);
-}
-
-.pending-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.pending-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 13px;
-  border-radius: var(--radius-md);
-  background: var(--bg-app);
-  border: 1px solid var(--border);
-}
-
-.pending-item-title {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.pending-item-sub {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
 /* ==========================================================================
    Páginas de Capítulos (Material Didático Interativo)
    ========================================================================== */
@@ -1581,12 +1334,6 @@ svg.lucide {
   color: var(--text-primary);
 }
 
-.media-slot-path {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
 .media-slot-body {
   padding: 16px;
 }
@@ -1611,39 +1358,6 @@ svg.lucide {
   font-size: 0.8125rem;
   color: var(--text-muted);
   line-height: 1.45;
-}
-
-.media-slot-foot {
-  padding: 10px 14px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.file-replace-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.file-replace-label:hover {
-  text-decoration: underline;
-}
-
-.file-replace-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
 }
 
 .audio-compare-grid {
@@ -2138,9 +1852,7 @@ svg.lucide {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .dashboard-grid,
   .progress-overview-grid,
-  .progress-details-grid,
   .chapter-layout {
     grid-template-columns: 1fr;
   }
@@ -2202,9 +1914,6 @@ svg.lucide {
   }
 
   .kpi-grid,
-  .modules-grid,
-  .media-checklist,
-  .media-map-list,
   .compare-grid,
   .audio-compare-grid {
     grid-template-columns: 1fr;

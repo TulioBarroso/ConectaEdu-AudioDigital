@@ -168,7 +168,7 @@
         const audioCap = `assets/audio/audio_capitulo${cap.id}.wav`;
         return `
           <li>
-            <a href="${cap.arquivo}" class="nav-item ${ativo}" data-rota="${cap.arquivo}" data-audio="${audioCap}" data-rotulo="Capítulo ${cap.numero}: ${cap.titulo}">
+            <a href="${cap.arquivo}" class="nav-item ${ativo}" data-rota="${cap.arquivo}" data-audio="${audioCap}">
               <span class="nav-item-main">
                 ${icone("bookOpen", 17)}
                 <span class="nav-item-label">${cap.numero}. ${cap.titulo}</span>
@@ -201,7 +201,7 @@
             <div class="nav-group-label">Visão Geral</div>
             <ul class="nav-list">
               <li>
-                <a href="index.html" class="nav-item ${paginaAtual === "index.html" ? "is-active" : ""}" data-rota="index.html" data-audio="assets/audio/audio_dashboard.wav" data-rotulo="Dashboard">
+                <a href="index.html" class="nav-item ${paginaAtual === "index.html" ? "is-active" : ""}" data-rota="index.html" data-audio="assets/audio/audio_dashboard.wav">
                   <span class="nav-item-main">
                     ${icone("layoutDashboard", 17)}
                     <span class="nav-item-label">Dashboard</span>
@@ -209,7 +209,7 @@
                 </a>
               </li>
               <li>
-                <a href="modulos.html" class="nav-item ${paginaAtual === "modulos.html" ? "is-active" : ""}" data-rota="modulos.html" data-audio="assets/audio/audio_modulos.wav" data-rotulo="Módulos e Progresso">
+                <a href="modulos.html" class="nav-item ${paginaAtual === "modulos.html" ? "is-active" : ""}" data-rota="modulos.html" data-audio="assets/audio/audio_modulos.wav">
                   <span class="nav-item-main">
                     ${icone("layers", 17)}
                     <span class="nav-item-label">Módulos</span>
@@ -231,7 +231,7 @@
             <div class="nav-group-label">Avaliação</div>
             <ul class="nav-list">
               <li>
-                <a href="quiz.html" class="nav-item ${paginaAtual === "quiz.html" ? "is-active" : ""}" data-rota="quiz.html" data-audio="assets/audio/audio_quiz.wav" data-rotulo="Quiz Interativo">
+                <a href="quiz.html" class="nav-item ${paginaAtual === "quiz.html" ? "is-active" : ""}" data-rota="quiz.html" data-audio="assets/audio/audio_quiz.wav">
                   <span class="nav-item-main">
                     ${icone("helpCircle", 17)}
                     <span class="nav-item-label">Quiz Interativo</span>
@@ -369,7 +369,7 @@
         <div class="modal-image-wrap">
           <img
             class="modal-image"
-            src="assets/img/mensagem-ouvir-mundo.png"
+            src="assets/img/imagem-matricial.png"
             alt="Aprenda a ouvir o mundo e ele passa a falar com você."
           />
         </div>

@@ -13,15 +13,7 @@
       capitulosConcluidos: [],
       ultimoCapitulo: null,
       midiasExploradas: [],
-      quizTentativas: [],
-      atividadesRecentes: [
-        {
-          id: "init-1",
-          titulo: "Ambiente educativo de Áudio Digital iniciado",
-          icone: "audioLines",
-          timestamp: new Date().toISOString()
-        }
-      ]
+      quizTentativas: []
     };
   }
 
@@ -48,25 +40,11 @@
     }
   }
 
-  function registrarAtividade(titulo, icone) {
-    const estado = carregarEstado();
-    const nova = {
-      id: "act-" + Date.now(),
-      titulo: titulo,
-      icone: icone || "info",
-      timestamp: new Date().toISOString()
-    };
-    estado.atividadesRecentes = [nova, ...(estado.atividadesRecentes || [])].slice(0, 6);
-    salvarEstado(estado);
-    return estado;
-  }
-
   function definirNomeEstudante(nome) {
     const limpo = (nome || "").trim().slice(0, 32) || "Estudante";
     const estado = carregarEstado();
     estado.nomeEstudante = limpo;
     salvarEstado(estado);
-    registrarAtividade(`Perfil atualizado para ${limpo}`, "user");
     return carregarEstado();
   }
 
@@ -81,12 +59,6 @@
     const estado = carregarEstado();
     estado.acessibilidadeAudio = !estado.acessibilidadeAudio;
     salvarEstado(estado);
-    registrarAtividade(
-      estado.acessibilidadeAudio
-        ? "Acessibilidade por áudio ativada"
-        : "Acessibilidade por áudio desativada",
-      "earOff"
-    );
     return estado.acessibilidadeAudio;
   }
 
@@ -150,14 +122,12 @@
     if (jaConcluido) {
       estado.capitulosConcluidos = estado.capitulosConcluidos.filter((id) => id !== capituloId);
       salvarEstado(estado);
-      registrarAtividade(`Capítulo ${cap.numero} reaberto para estudo`, "bookOpen");
       return false;
     }
 
     estado.capitulosConcluidos = [...estado.capitulosConcluidos, capituloId];
     estado.ultimoCapitulo = capituloId;
     salvarEstado(estado);
-    registrarAtividade(`Capítulo ${cap.numero} (${cap.titulo}) concluído`, "checkCircle2");
     return true;
   }
 
@@ -168,7 +138,6 @@
 
     estado.midiasExploradas = [...estado.midiasExploradas, midiaId];
     salvarEstado(estado);
-    registrarAtividade(`Recurso explorado: ${midia.nome}`, midia.icone);
     return true;
   }
 
@@ -198,31 +167,12 @@
 
     estado.quizTentativas = [...(estado.quizTentativas || []), registro];
     salvarEstado(estado);
-    registrarAtividade(`Quiz concluído: ${qtdAcertos}/${qtdTotal} (${percentual}%)`, "award");
     return registro;
-  }
-
-  function reiniciarProgresso() {
-    const atual = carregarEstado();
-    const novo = criarEstadoPadrao();
-    novo.tema = atual.tema;
-    novo.nomeEstudante = atual.nomeEstudante;
-    novo.atividadesRecentes = [
-      {
-        id: "reset-" + Date.now(),
-        titulo: "Progresso reiniciado pelo estudante",
-        icone: "rotateCcw",
-        timestamp: new Date().toISOString()
-      }
-    ];
-    salvarEstado(novo);
-    return novo;
   }
 
   global.ConectaStorage = {
     carregarEstado,
     salvarEstado,
-    registrarAtividade,
     definirNomeEstudante,
     alternarTema,
     alternarAcessibilidadeAudio,
@@ -230,7 +180,6 @@
     alternarConclusaoCapitulo,
     marcarMidiaExplorada,
     marcarUltimoCapitulo,
-    registrarTentativaQuiz,
-    reiniciarProgresso
+    registrarTentativaQuiz
   };
 })(window);

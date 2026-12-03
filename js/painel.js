@@ -25,7 +25,6 @@
     const { icone } = global.ConectaIcones;
     const saudacaoEl = document.getElementById("hero-saudacao");
     const btnContinuar = document.getElementById("btn-continuar-estudos");
-    const dicaProximo = document.getElementById("hero-proximo-texto");
 
     if (saudacaoEl) {
       saudacaoEl.textContent = `Olá, ${resumo.estado.nomeEstudante}. Áudio Digital em Sistemas Multimídia`;
@@ -41,17 +40,7 @@
           : `Continuar: Cap. ${prox.numero}`;
 
       btnContinuar.setAttribute("href", prox.arquivo);
-      btnContinuar.setAttribute("data-rota", prox.arquivo);
-      btnContinuar.setAttribute("data-rotulo", `Capítulo ${prox.numero}: ${prox.titulo}`);
       btnContinuar.innerHTML = `${icone("play", 16)} <span>${textoBtn}</span>`;
-    }
-
-    if (dicaProximo) {
-      const prox = resumo.proximoCapitulo;
-      dicaProximo.textContent =
-        resumo.concluidosCount === resumo.totalCapitulos
-          ? "Todos os 4 capítulos concluídos! Teste seus conhecimentos no Quiz Interativo."
-          : `Próximo passo sugerido: Capítulo ${prox.numero} — ${prox.titulo}`;
     }
   }
 

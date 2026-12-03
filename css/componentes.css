@@ -78,15 +78,6 @@
   color: var(--text-primary);
 }
 
-.btn-danger-ghost {
-  background: transparent;
-  color: var(--danger);
-}
-
-.btn-danger-ghost:hover {
-  background: var(--danger-soft);
-}
-
 .btn-icon {
   width: 36px;
   height: 36px;
@@ -135,14 +126,6 @@
   opacity: 1;
 }
 
-.card-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 20px 22px 0;
-}
-
 .card-title {
   font-size: 1rem;
   font-weight: 700;
@@ -182,16 +165,6 @@
 .badge-accent {
   background: var(--accent-soft);
   color: var(--accent);
-}
-
-.badge-indigo {
-  background: var(--indigo-soft);
-  color: var(--indigo);
-}
-
-.badge-cyan {
-  background: var(--cyan-soft);
-  color: var(--cyan);
 }
 
 .badge-success {
